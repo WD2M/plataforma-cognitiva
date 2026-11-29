@@ -3,6 +3,7 @@ import "./Registro.css";
 
 import { useNavigate } from "react-router-dom";
 import { registrarUsuario } from "../../services/authService";
+import BrainLogo from "../../components/BrainLogo";
 
 function Registro() {
   const [showPassword, setShowPassword] = useState(false);
@@ -84,7 +85,9 @@ function Registro() {
       <section className="register-info">
 
         <div className="register-brand">
-          <div className="register-brand-icon">🧠</div>
+          <div className="register-brand-icon">
+            <BrainLogo width={34} height={34} variant="white" />
+          </div>
           <span>Increase</span>
         </div>
 
@@ -170,7 +173,7 @@ function Registro() {
           <div className="register-mobile-logo">
 
             <div className="register-brand-icon">
-              🧠
+              <BrainLogo width={32} height={32} />
             </div>
 
             <span>Increase</span>
@@ -395,6 +398,23 @@ function Registro() {
                   términos y condiciones
                 </a>{" "}
                 de uso de la plataforma.
+              </span>
+
+            </label>
+
+            {/* Política de tratamiento de datos (Ley 1581 de 2012) */}
+
+            <label className="register-terms">
+
+              <input
+                type="checkbox"
+                required
+              />
+
+              <span>
+                Autorizo el tratamiento de mis datos personales y registros
+                cognitivos con fines académicos y de investigación, conforme a
+                la Ley 1581 de 2012.
               </span>
 
             </label>

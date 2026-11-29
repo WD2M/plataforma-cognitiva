@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+import BrainLogo from "../../components/BrainLogo";
 import { cerrarSesion } from "../../services/authService";
 import { useNavigate } from "react-router-dom";
 import {
@@ -12,7 +13,7 @@ import {
 import { doc, updateDoc, type Timestamp } from "firebase/firestore";
 import { db } from "../../firebase/config";
 
-import "./Perfil.css";
+import "./perfil.css";
 
 function formatearFecha(fecha: unknown): string {
   if (!fecha) return "—";
@@ -219,7 +220,9 @@ function Perfil() {
           className="perfil-brand"
           onClick={() => navigate(esAdmin ? "/administracion" : "/")}
         >
-          <div className="perfil-brand-icon">🧠</div>
+          <div className="perfil-brand-icon">
+            <BrainLogo width={34} height={34} />
+          </div>
           <div>
             <strong>Increase</strong>
             <span>

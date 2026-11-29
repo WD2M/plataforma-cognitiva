@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Administracion.css";
+import BrainLogo from "../../components/BrainLogo";
 import { cerrarSesion } from "../../services/authService";
 import {
   obtenerTodosLosResultados,
@@ -153,7 +154,9 @@ function Administracion() {
       {/* SIDEBAR */}
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <div className="admin-logo">🧠</div>
+          <div className="admin-logo">
+            <BrainLogo width={34} height={34} variant="white" />
+          </div>
 
           <div>
             <strong>Increase</strong>
@@ -700,7 +703,9 @@ function Administracion() {
               <div className="scenario-list">
                 {escenarios.map((escenario) => (
                   <div className="scenario-row" key={escenario.id}>
-                    <div className="scenario-icon">🧠</div>
+                    <div className="scenario-icon">
+                      <BrainLogo width={26} height={26} />
+                    </div>
 
                     <div className="scenario-data">
                       <strong>{escenario.nombre}</strong>

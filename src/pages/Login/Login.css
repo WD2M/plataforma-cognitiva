@@ -87,19 +87,9 @@
 }
 
 .brand-icon {
-  width: 42px;
-  height: 42px;
-
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  border-radius: 12px;
-
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-
-  font-size: 23px;
 }
 
 
@@ -569,9 +559,8 @@
   }
 
   .mobile-logo .brand-icon {
-    background: #eef0ff;
-    border-color: #e0e4ff;
-    color: #5969d9;
+    background: transparent;
+    border: none;
   }
 }
 

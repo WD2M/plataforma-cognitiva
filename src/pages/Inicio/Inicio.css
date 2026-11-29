@@ -60,22 +60,11 @@
 
 
 .home-brand-icon {
-  width: 39px;
-  height: 39px;
-
-  display: flex;
+  display: inline-flex;
 
   align-items: center;
 
   justify-content: center;
-
-  border-radius: 11px;
-
-  background: #eef0ff;
-
-  color: #5969d9;
-
-  font-size: 21px;
 }
 
 
@@ -445,31 +434,11 @@
 
 
 .brain-symbol {
-  width: 100px;
-  height: 100px;
-
   display: flex;
 
   align-items: center;
 
   justify-content: center;
-
-  border-radius: 30px;
-
-  background:
-    linear-gradient(
-      135deg,
-      #5969d9,
-      #858ff0
-    );
-
-  color: white;
-
-  font-size: 55px;
-
-  box-shadow:
-    0 15px 30px
-    rgba(89, 105, 217, 0.3);
 
   z-index: 3;
 }
@@ -866,9 +835,6 @@
 
 
 .about-symbol {
-  width: 80px;
-  height: 80px;
-
   flex-shrink: 0;
 
   display: flex;
@@ -876,13 +842,6 @@
   align-items: center;
 
   justify-content: center;
-
-  border-radius: 23px;
-
-  background:
-    rgba(255, 255, 255, 0.1);
-
-  font-size: 43px;
 }
 
 
@@ -979,10 +938,9 @@
 
 
 .footer-brand .home-brand-icon {
-  width: 30px;
-  height: 30px;
-
-  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 
@@ -1101,11 +1059,9 @@
   }
 
 
-  .brain-symbol {
-    width: 75px;
-    height: 75px;
-
-    font-size: 42px;
+  .brain-symbol svg {
+    width: 72px;
+    height: 72px;
   }
 
 

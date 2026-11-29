@@ -46,18 +46,9 @@
 }
 
 .admin-logo {
-  width: 42px;
-  height: 42px;
-
-  background: #5969d9;
-
-  border-radius: 12px;
-
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  font-size: 23px;
 }
 
 .admin-brand strong {
@@ -662,21 +653,9 @@
 }
 
 .scenario-icon {
-  width: 36px;
-  height: 36px;
-
-  border-radius: 9px;
-
-  background: #eef0ff;
-
-  color: #5969d9;
-
-  display: flex;
-
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  font-size: 17px;
 }
 
 .scenario-data strong {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Resultados.css";
+import BrainLogo from "../../components/BrainLogo";
 import { useAuth } from "../../context/AuthContext";
 import {
   obtenerResultadosUsuario,
@@ -95,7 +96,7 @@ function Resultados() {
         <Link to="/" className="results-brand">
 
           <div className="results-brand-icon">
-            🧠
+            <BrainLogo width={34} height={34} />
           </div>
 
           <span>Increase</span>
@@ -566,7 +567,7 @@ function Resultados() {
         <div className="results-footer-brand">
 
           <div className="results-brand-icon">
-            🧠
+            <BrainLogo width={28} height={28} />
           </div>
 
           <span>

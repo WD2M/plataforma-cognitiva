@@ -380,12 +380,16 @@ function FormularioInicial() {
               required
             />
             <span>
-              He leído el aviso de privacidad y entiendo para qué se
-              utilizará esta información.
+              Autorizo el tratamiento de mis datos personales y registros
+              cognitivos con fines académicos y de investigación, conforme a la
+              Ley 1581 de 2012.
             </span>
           </label>
           <small>
-            "Aqui va el aviso de politica de datos !!!!OJO!!!!"
+            Tus datos serán tratados de forma confidencial bajo la política de
+            protección de datos personales (Ley 1581 de 2012). Puedes ejercer
+            tus derechos de acceso, actualización y supresión en cualquier
+            momento.
           </small>
         </section>
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
 import { iniciarSesion } from "../../services/authService";
+import BrainLogo from "../../components/BrainLogo";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -51,7 +52,9 @@ function Login() {
       <section className="login-info">
 
         <div className="brand">
-          <div className="brand-icon">🧠</div>
+          <div className="brand-icon">
+            <BrainLogo width={34} height={34} variant="white" />
+          </div>
           <span>Increase</span>
         </div>
 
@@ -103,7 +106,9 @@ function Login() {
         <div className="login-container">
 
           <div className="mobile-logo">
-            <div className="brand-icon">🧠</div>
+            <div className="brand-icon">
+              <BrainLogo width={32} height={32} />
+            </div>
             <span>Increase</span>
           </div>
 

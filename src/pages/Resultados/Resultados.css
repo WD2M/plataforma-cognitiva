@@ -56,20 +56,9 @@
 
 
 .results-brand-icon {
-  width: 39px;
-  height: 39px;
-
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  border-radius: 11px;
-
-  background: #eef0ff;
-
-  color: #5969d9;
-
-  font-size: 21px;
 }
 
 
@@ -970,10 +959,9 @@
 
 
 .results-footer-brand .results-brand-icon {
-  width: 30px;
-  height: 30px;
-
-  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 

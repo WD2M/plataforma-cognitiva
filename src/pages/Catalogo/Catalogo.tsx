@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import BrainLogo from "../../components/BrainLogo";
 import ScenarioCard from "../../components/ScenarioCard/ScenarioCard";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebase/config";
@@ -110,7 +111,9 @@ function Catalogo() {
     <div className="home-page">
       <header className="home-navbar">
         <Link to="/" className="home-brand">
-          <div className="home-brand-icon">🧠</div>
+          <div className="home-brand-icon">
+            <BrainLogo width={34} height={34} />
+          </div>
           <span>Increase</span>
         </Link>
 

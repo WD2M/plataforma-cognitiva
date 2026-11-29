@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import "./Escenario.css";
+import BrainLogo from "../../components/BrainLogo";
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -196,7 +197,9 @@ function Escenario() {
       {/* NAVBAR */}
       <nav className="escenario-navbar">
         <Link to="/" className="escenario-logo">
-          <span className="logo-symbol">🧠</span>
+          <span className="logo-symbol">
+            <BrainLogo width={34} height={34} />
+          </span>
 
           <div>
             <strong>Increase</strong>
@@ -264,7 +267,7 @@ function Escenario() {
           </div>
 
           <div className="escenario-symbol">
-            🧠
+            <BrainLogo width={84} height={84} />
           </div>
 
         </section>

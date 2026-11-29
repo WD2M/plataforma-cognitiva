@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import "./Inicio.css";
 
 import { useAuth } from "../../context/AuthContext";
+import BrainLogo from "../../components/BrainLogo";
 
 function Inicio() {
 
@@ -19,7 +20,7 @@ function Inicio() {
 
         <Link to="/" className="home-brand">
           <div className="home-brand-icon">
-            🧠
+            <BrainLogo width={34} height={34} />
           </div>
 
           <span>Increase</span>
@@ -164,7 +165,7 @@ function Inicio() {
             <div className="brain-card">
 
               <div className="brain-symbol">
-                🧠
+                <BrainLogo width={92} height={92} animated />
               </div>
 
               <div className="brain-ring ring-one"></div>
@@ -341,7 +342,7 @@ function Inicio() {
           <div className="about-card">
 
             <div className="about-symbol">
-              🧠
+              <BrainLogo width={56} height={56} variant="white" />
             </div>
 
             <div className="about-content">
@@ -380,7 +381,7 @@ function Inicio() {
 
         <div className="footer-brand">
           <div className="home-brand-icon">
-            🧠
+            <BrainLogo width={28} height={28} />
           </div>
 
           <span>
