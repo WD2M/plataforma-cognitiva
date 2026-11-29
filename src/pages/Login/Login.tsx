@@ -70,8 +70,8 @@ function Login() {
           </h1>
 
           <p>
-            Plataforma web de escenarios interactivos para el estudio
-            y evaluación de constructos psicológicos.
+            Plataforma web de escenarios interactivos para la exploración
+            y el entrenamiento de procesos cognitivos.
           </p>
 
           <div className="info-features">

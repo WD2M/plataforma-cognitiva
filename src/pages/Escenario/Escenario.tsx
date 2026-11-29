@@ -384,7 +384,7 @@ function Escenario() {
           <strong>Increase</strong>
           <p>
             Plataforma web de escenarios interactivos
-            para el estudio y evaluación de constructos psicológicos.
+            para la exploración y el entrenamiento de procesos cognitivos.
           </p>
         </div>
 
