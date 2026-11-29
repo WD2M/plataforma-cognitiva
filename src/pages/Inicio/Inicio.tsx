@@ -19,7 +19,7 @@ function Inicio() {
 
         <Link to="/" className="home-brand">
           <div className="home-brand-icon">
-            Ψ
+            🧠
           </div>
 
           <span>Increase</span>
@@ -164,7 +164,7 @@ function Inicio() {
             <div className="brain-card">
 
               <div className="brain-symbol">
-                Ψ
+                🧠
               </div>
 
               <div className="brain-ring ring-one"></div>
@@ -341,7 +341,7 @@ function Inicio() {
           <div className="about-card">
 
             <div className="about-symbol">
-              Ψ
+              🧠
             </div>
 
             <div className="about-content">
@@ -357,8 +357,8 @@ function Inicio() {
 
               <p>
                 Esta plataforma integra escenarios interactivos
-                orientados al estudio de diferentes constructos
-                psicológicos. Las actividades permiten registrar
+                orientados al estudio de diferentes procesos
+                cognitivos. Las actividades permiten registrar
                 información relacionada con el desempeño del
                 participante.
               </p>
@@ -380,7 +380,7 @@ function Inicio() {
 
         <div className="footer-brand">
           <div className="home-brand-icon">
-            Ψ
+            🧠
           </div>
 
           <span>

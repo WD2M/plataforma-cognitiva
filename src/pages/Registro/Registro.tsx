@@ -84,7 +84,7 @@ function Registro() {
       <section className="register-info">
 
         <div className="register-brand">
-          <div className="register-brand-icon">Ψ</div>
+          <div className="register-brand-icon">🧠</div>
           <span>Increase</span>
         </div>
 
@@ -170,7 +170,7 @@ function Registro() {
           <div className="register-mobile-logo">
 
             <div className="register-brand-icon">
-              Ψ
+              🧠
             </div>
 
             <span>Increase</span>

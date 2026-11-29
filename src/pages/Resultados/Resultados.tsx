@@ -95,7 +95,7 @@ function Resultados() {
         <Link to="/" className="results-brand">
 
           <div className="results-brand-icon">
-            Ψ
+            🧠
           </div>
 
           <span>Increase</span>
@@ -566,7 +566,7 @@ function Resultados() {
         <div className="results-footer-brand">
 
           <div className="results-brand-icon">
-            Ψ
+            🧠
           </div>
 
           <span>

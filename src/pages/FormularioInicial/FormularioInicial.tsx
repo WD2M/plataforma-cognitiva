@@ -152,7 +152,7 @@ function FormularioInicial() {
           <div className="formulario-progreso">
             <span />
           </div>
-          <small>Formulario inicial · Aproximadamente 5 minutos</small>
+          <small>Formulario inicial</small>
         </header>
 
         <section className="formulario-seccion">
@@ -353,7 +353,7 @@ function FormularioInicial() {
         <section className="formulario-seccion">
           <h2>03. Tus objetivos</h2>
           <p className="seccion-descripcion">
-            ¿Qué te gustaría conseguir al utilizar Increase? Puedes
+            ¿Qué te gustaría conseguir al utilizar la plataforma interactiva de Increase? Puedes
             seleccionar varias opciones.
           </p>
 

@@ -153,7 +153,7 @@ function Administracion() {
       {/* SIDEBAR */}
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <div className="admin-logo">Ψ</div>
+          <div className="admin-logo">🧠</div>
 
           <div>
             <strong>Increase</strong>
@@ -700,7 +700,7 @@ function Administracion() {
               <div className="scenario-list">
                 {escenarios.map((escenario) => (
                   <div className="scenario-row" key={escenario.id}>
-                    <div className="scenario-icon">Ψ</div>
+                    <div className="scenario-icon">🧠</div>
 
                     <div className="scenario-data">
                       <strong>{escenario.nombre}</strong>

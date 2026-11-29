@@ -110,7 +110,7 @@ function Catalogo() {
     <div className="home-page">
       <header className="home-navbar">
         <Link to="/" className="home-brand">
-          <div className="home-brand-icon">Ψ</div>
+          <div className="home-brand-icon">🧠</div>
           <span>Increase</span>
         </Link>
 

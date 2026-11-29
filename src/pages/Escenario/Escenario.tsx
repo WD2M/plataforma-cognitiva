@@ -196,7 +196,7 @@ function Escenario() {
       {/* NAVBAR */}
       <nav className="escenario-navbar">
         <Link to="/" className="escenario-logo">
-          <span className="logo-symbol">Ψ</span>
+          <span className="logo-symbol">🧠</span>
 
           <div>
             <strong>Increase</strong>
@@ -264,7 +264,7 @@ function Escenario() {
           </div>
 
           <div className="escenario-symbol">
-            Ψ
+            🧠
           </div>
 
         </section>

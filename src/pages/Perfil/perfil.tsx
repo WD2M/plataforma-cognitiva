@@ -219,9 +219,9 @@ function Perfil() {
           className="perfil-brand"
           onClick={() => navigate(esAdmin ? "/administracion" : "/")}
         >
-          <div className="perfil-brand-icon">Ψ</div>
+          <div className="perfil-brand-icon">🧠</div>
           <div>
-            <strong>LAPSUCC</strong>
+            <strong>Increase</strong>
             <span>
               {esAdmin
                 ? "Panel de Supervisión Clínica"
@@ -1070,7 +1070,7 @@ service cloud.firestore {
         <section className="perfil-card perfil-security">
           <div>
             <h2>Sesión</h2>
-            <p>Cierra tu sesión actual de LAPSUCC.</p>
+            <p>Cierra tu sesión actual de la plataforma interactiva de Increase.</p>
           </div>
 
           <button
@@ -1083,7 +1083,7 @@ service cloud.firestore {
       </main>
 
       <footer className="perfil-footer">
-        © 2026 LAPSUCC · Plataforma de escenarios interactivos
+        © 2026 Increase · Plataforma de escenarios interactivos
       </footer>
     </div>
   );

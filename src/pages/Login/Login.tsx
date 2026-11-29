@@ -51,7 +51,7 @@ function Login() {
       <section className="login-info">
 
         <div className="brand">
-          <div className="brand-icon">Ψ</div>
+          <div className="brand-icon">🧠</div>
           <span>Increase</span>
         </div>
 
@@ -103,7 +103,7 @@ function Login() {
         <div className="login-container">
 
           <div className="mobile-logo">
-            <div className="brand-icon">Ψ</div>
+            <div className="brand-icon">🧠</div>
             <span>Increase</span>
           </div>
 
