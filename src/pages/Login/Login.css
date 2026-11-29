@@ -124,6 +124,8 @@
 .info-content h1 {
   margin: 0;
 
+  color: #ffffff;
+
   font-size: clamp(45px, 5vw, 72px);
   line-height: 0.98;
   letter-spacing: -3px;

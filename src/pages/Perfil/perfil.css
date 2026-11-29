@@ -153,6 +153,7 @@
 
 .perfil-user-name h2 {
   margin: 0 0 7px;
+  color: #202033;
   font-size: 24px;
 }
 
@@ -195,6 +196,7 @@
 .perfil-card-header h2 {
   margin: 0 0 5px;
 
+  color: #202033;
   font-size: 19px;
 }
 
@@ -346,6 +348,7 @@
 
 .perfil-security h2 {
   margin: 0 0 5px;
+  color: #202033;
   font-size: 18px;
 }
 

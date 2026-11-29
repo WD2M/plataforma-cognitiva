@@ -337,7 +337,7 @@ function Administracion() {
                   >
                     EXPEDIENTE CLÍNICO DEL PACIENTE
                   </span>
-                  <h2 style={{ margin: "4px 0", fontSize: "19px" }}>
+                  <h2 style={{ margin: "4px 0", fontSize: "19px", color: "#25283b" }}>
                     {pacienteSeleccionado.nombreCompleto}
                   </h2>
                   <p style={{ margin: 0, fontSize: "12px", color: "#75798b" }}>
