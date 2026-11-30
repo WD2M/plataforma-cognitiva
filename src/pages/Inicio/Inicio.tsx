@@ -3,6 +3,7 @@ import "./Inicio.css";
 
 import { useAuth } from "../../context/AuthContext";
 import BrainLogo from "../../components/BrainLogo";
+import Navbar from "../../components/Navbar/Navbar";
 
 function Inicio() {
 
@@ -16,71 +17,7 @@ function Inicio() {
           NAVBAR
       ====================================== */}
 
-      <header className="home-navbar">
-
-        <Link to="/" className="home-brand">
-          <div className="home-brand-icon">
-            <BrainLogo width={34} height={34} />
-          </div>
-
-          <span>Increase</span>
-        </Link>
-
-
-        <nav className="home-nav">
-
-          <Link to="/" className="active">
-            Inicio
-          </Link>
-
-          {esAdmin ? (
-            <>
-              <Link to="/administracion">
-                Panel Admin
-              </Link>
-              <Link to="/perfil">
-                Monitoreo de Pacientes
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link to="/catalogo">
-                Escenarios
-              </Link>
-
-              <Link to="/resultados">
-                Mi progreso
-              </Link>
-            </>
-          )}
-
-        </nav>
-
-
-        <div className="home-user">
-
-          <div className="home-user-info">
-            <strong>
-              {perfil
-              ? `${perfil.nombre}`
-              : "Cargando..."}
-            </strong>
-
-            <span>
-              {perfil? `${perfil.rol}` : "Cargando..."}
-            </span>
-          </div>
-
-          
-          <Link to="/perfil">
-              <div className="home-avatar">
-                {perfil? `${perfil.nombre[0]}` : "Cargando..."}
-              </div>
-          </Link>
-
-        </div>
-
-      </header>
+      <Navbar />
 
 
       {/* =====================================

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import BrainLogo from "../../components/BrainLogo";
+import Navbar from "../../components/Navbar/Navbar";
 import { cerrarSesion } from "../../services/authService";
 import { useNavigate } from "react-router-dom";
 import {
@@ -215,43 +215,14 @@ function Perfil() {
   return (
     <div className="perfil-page">
       {/* NAVBAR */}
-      <header className="perfil-navbar">
-        <div
-          className="perfil-brand"
-          onClick={() => navigate(esAdmin ? "/administracion" : "/")}
-        >
-          <div className="perfil-brand-icon">
-            <BrainLogo width={34} height={34} />
-          </div>
-          <div>
-            <strong>Increase</strong>
-            <span>
-              {esAdmin
-                ? "Panel de Supervisión Clínica"
-                : "Laboratorio Psicológico"}
-            </span>
-          </div>
-        </div>
-
-        <nav>
-          <button onClick={() => navigate("/")}>Inicio</button>
-
-          {esAdmin ? (
-            <button onClick={() => navigate("/administracion")}>
-              Panel Admin
-            </button>
-          ) : (
-            <button onClick={() => navigate("/resultados")}>Resultados</button>
-          )}
-
-          <button
-            className="perfil-nav-active"
-            onClick={() => navigate("/perfil")}
-          >
-            {esAdmin ? "Perfil Supervisor" : "Perfil"}
-          </button>
-        </nav>
-      </header>
+      <Navbar
+        brandTo={esAdmin ? "/administracion" : "/"}
+        subtitle={
+          esAdmin
+            ? "Panel de Supervisión Clínica"
+            : "Plataforma Cognitiva Increase"
+        }
+      />
 
       {/* CONTENIDO */}
       <main className="perfil-container">

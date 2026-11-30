@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Resultados.css";
 import BrainLogo from "../../components/BrainLogo";
+import Navbar from "../../components/Navbar/Navbar";
 import { useAuth } from "../../context/AuthContext";
 import {
   obtenerResultadosUsuario,
@@ -91,66 +92,7 @@ function Resultados() {
           NAVBAR
       ====================================== */}
 
-      <header className="results-navbar">
-
-        <Link to="/" className="results-brand">
-
-          <div className="results-brand-icon">
-            <BrainLogo width={34} height={34} />
-          </div>
-
-          <span>Increase</span>
-
-        </Link>
-
-
-        <nav className="results-nav">
-
-          <Link to="/">
-            Inicio
-          </Link>
-
-          <Link to="/catalogo">
-            Escenarios
-          </Link>
-
-          <Link
-            to="/resultados"
-            className="active"
-          >
-            Mi progreso
-          </Link>
-
-        </nav>
-
-
-        <div className="results-user">
-
-          <div className="results-user-info">
-
-            <strong>
-              {perfil
-              ? `${perfil.nombre}`
-              : "Cargando..."}
-            </strong>
-
-            <span>
-              {perfil
-              ? `${perfil.rol}`
-              : "Cargando..."}
-            </span>
-
-          </div>
-
-          <Link to={esAdmin ? "/administracion" : "/perfil"}>
-              <div className="home-avatar">
-                {perfil? `${perfil.nombre[0]}` : "Cargando..."}
-              </div>
-          </Link>
-
-        </div>
-
-      </header>
+      <Navbar />
 
 
       {/* =====================================

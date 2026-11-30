@@ -4,43 +4,40 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ------------------------------------------
-    // AUTENTICACIÓN Y ROLES
+    // FUNCIONES AUXILIARES DE AUTENTICACIÓN Y ROL
     // ------------------------------------------
 
-    function signedIn() {
+    function isAuthenticated() {
       return request.auth != null;
     }
 
-    function userExists() {
-      return signedIn()
-        && exists(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        );
-    }
-
-    function currentRole() {
-      return get(
-        /databases/$(database)/documents/users/$(request.auth.uid)
-      ).data.rol;
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
     }
 
     function isAdmin() {
-      return userExists()
-        && currentRole() in ['ADMIN', 'admin', 'ADMINISTRADOR', 'administrador', 'Administrador'];
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.rol == 'administrador';
     }
 
-    function isInvestigator() {
-      return userExists()
-        && currentRole() in ['INVESTIGADOR', 'investigador', 'Investigador'];
-    }
+    // ------------------------------------------
+    // USERS (USUARIOS Y PERFILES)
+    // ------------------------------------------
 
-    function isParticipant() {
-      return userExists()
-        && currentRole() in ['PARTICIPANTE', 'participante', 'Participante'];
-    }
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
 
-    function isStaff() {
-      return isAdmin() || isInvestigator();
+      allow create: if isOwner(userId)
+        && request.resource.data.rol == 'participante';
+
+      allow update: if (
+          isOwner(userId)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol'])
+        )
+        || isAdmin();
+
+      allow delete: if isAdmin();
     }
 
     // ------------------------------------------
@@ -48,120 +45,31 @@ service cloud.firestore {
     // ------------------------------------------
 
     match /caracterizaciones/{userId} {
-      // El participante consulta su propia ficha, y el personal (Admin/Investigador) puede ver todas
-      allow get: if signedIn()
-        && (
-          request.auth.uid == userId
-          || isStaff()
-        );
-
-      // Listar fichas de caracterización para el administrador/investigador
-      allow list: if isStaff();
-
-      // Guardar o actualizar su propia caracterización
-      allow create, update: if signedIn()
-        && request.auth.uid == userId;
-        
-      allow delete: if isAdmin();
-    }
-    
-    // ------------------------------------------
-    // USERS (USUARIOS Y PACIENTES)
-    // ------------------------------------------
-
-    match /users/{userId} {
-
-      // Consultar el perfil propio o, como personal, consultar perfiles
-      allow get: if signedIn()
-        && (
-          request.auth.uid == userId
-          || isStaff()
-        );
-
-      // Listar todos los usuarios para el personal (Admin/Investigador)
-      allow list: if isStaff();
-
-      // Creación de perfil (registro inicial)
-      allow create: if signedIn()
-        && request.auth.uid == userId;
-
-      // Actualización de perfil (propio o por parte del administrador)
-      allow update: if signedIn()
-        && (
-          request.auth.uid == userId
-          || isAdmin()
-        );
-
-      // No permitir que un usuario borre su perfil directamente
-      allow delete: if isAdmin();
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId);
     }
 
     // ------------------------------------------
     // ESCENARIOS
     // ------------------------------------------
 
-    match /escenarios/{scenarioId} {
-      // Lectura para catálogo y actividades
-      allow read: if true;
-
-      // Solo personal autorizado crea o modifica escenarios
-      allow create, update, delete: if isStaff();
-    }
-
-    // ------------------------------------------
-    // SESIONES
-    // ------------------------------------------
-
-    match /sessions/{sessionId} {
-      allow get, list: if isStaff()
-        || (
-          signedIn()
-          && resource.data.userId == request.auth.uid
-        );
-
-      allow create: if signedIn()
-        && request.resource.data.userId == request.auth.uid;
-
-      allow update: if signedIn()
-        && (resource.data.userId == request.auth.uid || isStaff());
-
-      allow delete: if isAdmin();
-    }
-
-    // ------------------------------------------
-    // RESULTADOS DE EVALUACIONES
-    // ------------------------------------------
-    
-    match /resultados/{resultadoId} {
-      allow read: if true;
-      allow create, update, delete: if true;
-    }
-
-    // ------------------------------------------
-    // TESTS COGNITIVOS
-    // ------------------------------------------
-
-    match /cognitive_tests/{testId} {
-      allow get, list: if isStaff()
-        || (
-          signedIn()
-          && resource.data.activo == true
-        );
-
+    match /escenarios/{escenarioId} {
+      allow read: if isAuthenticated();
       allow create, update, delete: if isAdmin();
     }
 
     // ------------------------------------------
-    // REPORTES
+    // RESULTADOS DE EVALUACIONES (INMUTABLES)
     // ------------------------------------------
 
-    match /reports/{reportId} {
-      allow get, list: if isStaff();
+    match /resultados/{resultadoId} {
+      allow create: if isAuthenticated()
+        && request.resource.data.userUid == request.auth.uid;
 
-      allow create: if isInvestigator()
-        && request.resource.data.createdBy == request.auth.uid;
+      allow read: if isAuthenticated()
+        && (resource.data.userUid == request.auth.uid || isAdmin());
 
-      allow update, delete: if isAdmin();
+      allow update, delete: if false;
     }
 
     // ------------------------------------------

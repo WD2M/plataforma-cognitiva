@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import BrainLogo from "../../components/BrainLogo";
+import Navbar from "../../components/Navbar/Navbar";
 import ScenarioCard from "../../components/ScenarioCard/ScenarioCard";
-import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebase/config";
 import {
   collection,
@@ -31,8 +29,6 @@ const defaultImages: Record<string, string> = {
 };
 
 function Catalogo() {
-  const { perfil } = useAuth();
-
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -109,46 +105,7 @@ function Catalogo() {
 
   return (
     <div className="home-page">
-      <header className="home-navbar">
-        <Link to="/" className="home-brand">
-          <div className="home-brand-icon">
-            <BrainLogo width={34} height={34} />
-          </div>
-          <span>Increase</span>
-        </Link>
-
-        <nav className="home-nav">
-          <Link to="/">Inicio</Link>
-          <Link to="/catalogo" className="active">
-            Escenarios
-          </Link>
-          <Link to="/resultados">Mi progreso</Link>
-        </nav>
-
-        <div className="home-user">
-          <div className="home-user-info">
-            <strong>
-              {perfil
-                ? perfil.nombre
-                : "Cargando..."}
-            </strong>
-
-            <span>
-              {perfil
-                ? perfil.rol
-                : "Cargando..."}
-            </span>
-          </div>
-
-          <Link
-            to="/perfil"
-            className="home-avatar"
-            aria-label="Ver mi perfil"
-          >
-            {perfil?.nombre?.charAt(0).toUpperCase() ?? "U"}
-          </Link>
-        </div>
-      </header>
+      <Navbar />
 
       <main className="catalogo">
         <section className="catalogo-heading">
