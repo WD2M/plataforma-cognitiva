@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
 import {
@@ -12,9 +12,23 @@ import {
 } from "lucide-react";
 import { iniciarSesion } from "../../services/authService";
 import BrainLogo from "../../components/BrainLogo";
+import NeuralStage3D from "../../components/NeuralStage3D";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const pointerRef = useRef({ x: 0, y: 0 });
+
+  const handleInfoMouseMove = (e: MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerRef.current = {
+      x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      y: ((e.clientY - rect.top) / rect.height) * 2 - 1,
+    };
+  };
+
+  const handleInfoMouseLeave = () => {
+    pointerRef.current = { x: 0, y: 0 };
+  };
 
   const navigate = useNavigate();
 
@@ -59,7 +73,13 @@ function Login() {
   return (
     <div className="login-page">
       {/* Panel izquierdo */}
-      <section className="login-info">
+      <section
+        className="login-info"
+        onMouseMove={handleInfoMouseMove}
+        onMouseLeave={handleInfoMouseLeave}
+      >
+        <NeuralStage3D pointerRef={pointerRef} className="login-neural-stage" />
+
         <div className="brand">
           <div className="brand-icon">
             <BrainLogo width={34} height={34} variant="white" />

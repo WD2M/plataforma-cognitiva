@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import "./Registro.css";
 
 import { useNavigate } from "react-router-dom";
@@ -15,10 +15,24 @@ import {
 } from "lucide-react";
 import { registrarUsuario } from "../../services/authService";
 import BrainLogo from "../../components/BrainLogo";
+import NeuralStage3D from "../../components/NeuralStage3D";
 
 function Registro() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const pointerRef = useRef({ x: 0, y: 0 });
+
+  const handleInfoMouseMove = (e: MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerRef.current = {
+      x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      y: ((e.clientY - rect.top) / rect.height) * 2 - 1,
+    };
+  };
+
+  const handleInfoMouseLeave = () => {
+    pointerRef.current = { x: 0, y: 0 };
+  };
 
   const navigate = useNavigate();
   const [nombre, setNombre] = useState("");
@@ -93,7 +107,13 @@ function Registro() {
           PANEL IZQUIERDO
       ====================================== */}
 
-      <section className="register-info">
+      <section
+        className="register-info"
+        onMouseMove={handleInfoMouseMove}
+        onMouseLeave={handleInfoMouseLeave}
+      >
+        <NeuralStage3D pointerRef={pointerRef} className="register-neural-stage" />
+
         <div className="register-brand">
           <div className="register-brand-icon">
             <BrainLogo width={34} height={34} variant="white" />
