@@ -202,83 +202,52 @@
 
 
 .results-label {
-  color: #5969d9;
-
-  font-size: 10px;
-
-  font-weight: 800;
-
-  letter-spacing: 1.5px;
+  color: var(--brand-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 
 .results-header h1 {
   margin: 7px 0 10px;
-
-  color: #1c2135;
-
+  color: var(--ink-primary);
   font-size: 36px;
-
-  letter-spacing: -1.5px;
+  letter-spacing: -0.025em;
 }
 
 
 .results-header p {
   max-width: 650px;
-
   margin: 0;
-
-  color: #7d8495;
-
-  font-size: 14px;
-
+  color: var(--ink-secondary);
+  font-size: 14.5px;
   line-height: 1.6;
 }
 
 
 .results-action {
-  height: 48px;
-
-  display: flex;
-
+  height: 46px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  gap: 10px;
-
+  gap: 8px;
   padding: 0 19px;
-
   flex-shrink: 0;
-
-  border-radius: 11px;
-
-  background: #5969d9;
-
-  color: white;
-
-  font-size: 12px;
-
-  font-weight: 700;
-
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
-
-  transition: 0.2s;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 
 .results-action:hover {
-  background: #4859ce;
-
-  transform: translateY(-2px);
-
-  box-shadow:
-    0 8px 20px
-    rgba(89, 105, 217, 0.2);
-}
-
-
-.results-action span {
-  font-size: 17px;
+  background: var(--brand-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 
@@ -300,21 +269,35 @@
 
 .stat-card {
   display: flex;
-
   align-items: center;
-
   gap: 14px;
-
   min-height: 120px;
-
   padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs);
+}
 
-  border:
-    1px solid #e7eaf1;
+.results-empty-state {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
 
-  border-radius: 15px;
+.results-table-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--ink-muted);
+}
 
-  background: white;
+.results-scenario-title {
+  display: block;
+  color: var(--ink-primary);
+}
+
+.results-patient-tag {
+  color: var(--brand-primary);
+  font-size: 11px;
 }
 
 

@@ -46,7 +46,8 @@ function App() {
         <Route path="/resultados" element={<OnboardingGuard><Resultados /></OnboardingGuard>} />
 
         <Route path="/administracion" element={<ProtectedAdmin><Administracion /></ProtectedAdmin>} />
-        <Route path='/perfil' element={<OnboardingGuard><Perfil /></OnboardingGuard>} />
+        <Route path="/pacientes" element={<ProtectedAdmin><Perfil vista="pacientes" /></ProtectedAdmin>} />
+        <Route path='/perfil' element={<OnboardingGuard><Perfil vista="perfil" /></OnboardingGuard>} />
 
         <Route path="/administracion/nuevo-escenario" element={<ProtectedAdmin><NuevoEscenario /></ProtectedAdmin>}/>
 

@@ -133,7 +133,7 @@ function Catalogo() {
           </div>
 
           {!loading && !error && (
-            <span className="catalogo-count">
+            <span className="catalogo-count tabular-nums">
               {scenarios.length}{" "}
               {scenarios.length === 1
                 ? "escenario disponible"

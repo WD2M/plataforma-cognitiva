@@ -118,99 +118,110 @@
 }
 
 /* =========================================
-   ELEMENTO VISUAL
+   ESCENARIO INTERACTIVO 3D
 ========================================= */
 
 .hero-visual {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
   position: relative;
-  height: 400px;
+  height: 410px;
   display: flex;
   align-items: center;
   justify-content: center;
+  perspective: 900px;
 }
 
 .visual-glow {
   position: absolute;
-  width: 310px;
-  height: 310px;
+  width: 340px;
+  height: 340px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(79, 70, 229, 0.12),
-    rgba(147, 51, 234, 0.05) 45%,
-    transparent 70%
+    rgba(79, 70, 229, 0.11),
+    rgba(147, 51, 234, 0.05) 48%,
+    transparent 72%
   );
+  pointer-events: none;
 }
 
-.brain-card {
+.brain-stage {
   position: relative;
-  width: 244px;
-  height: 244px;
+  width: 100%;
+  max-width: 420px;
+  height: 340px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.brain-visor {
+  position: relative;
+  width: 300px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
   background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-md);
+  transform-style: preserve-3d;
+  overflow: hidden;
   z-index: 2;
 }
 
+.brain-visor-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(17, 24, 39, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.brain-visor-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    rgba(79, 70, 229, 0.14),
+    rgba(147, 51, 234, 0.05) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.hero-visual:hover .brain-visor-sheen {
+  opacity: 1;
+}
+
+.brain-visor-frame {
+  position: absolute;
+  inset: 14px;
+  border-radius: calc(var(--radius-xl) - 8px);
+  border: 1px solid var(--border-subtle);
+  pointer-events: none;
+}
+
 .brain-symbol {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
+  transform: translateZ(28px);
   z-index: 3;
-}
-
-.brain-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px dashed var(--brand-soft-border);
-}
-
-.ring-one {
-  width: 172px;
-  height: 172px;
-}
-
-.ring-two {
-  width: 212px;
-  height: 212px;
-  border-color: var(--border-subtle);
-}
-
-.ring-three {
-  width: 276px;
-  height: 276px;
-  border-color: var(--border-subtle);
-}
-
-.brain-dot {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brand-primary);
-  z-index: 4;
-}
-
-.dot-one {
-  top: 32px;
-  right: 70px;
-}
-
-.dot-two {
-  bottom: 48px;
-  left: 52px;
-  background: var(--brand-accent);
-}
-
-.dot-three {
-  top: 78px;
-  left: 34px;
-  background: var(--brand-deep);
 }
 
 /* tarjetas de métricas */
@@ -218,13 +229,19 @@
 .floating-card {
   position: absolute;
   z-index: 5;
-  min-width: 142px;
+  min-width: 148px;
   padding: 14px 16px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-sm);
+  transform: translateZ(44px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.hero-visual:hover .floating-card {
+  box-shadow: var(--shadow-md);
 }
 
 .floating-card-head {
@@ -246,13 +263,13 @@
 }
 
 .card-top {
-  top: 44px;
-  right: 14px;
+  top: 18px;
+  right: 8px;
 }
 
 .card-bottom {
-  bottom: 44px;
-  left: 14px;
+  bottom: 18px;
+  left: 8px;
 }
 
 .progress-mini {
@@ -551,39 +568,30 @@
   }
 
   .hero-visual {
-    height: 300px;
+    height: 320px;
   }
 
-  .brain-card {
-    width: 190px;
-    height: 190px;
+  .brain-stage {
+    height: 270px;
   }
 
-  .brain-symbol svg {
-    width: 72px;
-    height: 72px;
-  }
-
-  .ring-one {
-    width: 135px;
-    height: 135px;
-  }
-
-  .ring-two {
-    width: 165px;
-    height: 165px;
-  }
-
-  .ring-three {
-    width: 215px;
+  .brain-visor {
+    width: 230px;
     height: 215px;
   }
 
+  .brain-symbol svg {
+    width: 76px;
+    height: 76px;
+  }
+
   .card-top {
+    top: 8px;
     right: 0;
   }
 
   .card-bottom {
+    bottom: 8px;
     left: 0;
   }
 
@@ -606,5 +614,17 @@
     gap: 12px;
     text-align: center;
     padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brain-stage,
+  .floating-card {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .brain-visor-sheen {
+    display: none;
   }
 }

@@ -35,7 +35,7 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
     ? [
         { to: "/", label: "Inicio", icon: Home },
         { to: "/administracion", label: "Panel Admin", icon: LayoutDashboard },
-        { to: "/perfil", label: "Monitoreo de Pacientes", icon: Users },
+        { to: "/pacientes", label: "Monitoreo de Pacientes", icon: Users },
       ]
     : [
         { to: "/", label: "Inicio", icon: Home },
@@ -91,20 +91,18 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
           })}
         </nav>
 
-        <div className="app-navbar-user">
+        <Link
+          to={profileLink}
+          className="app-navbar-user"
+          aria-label="Ver mi perfil"
+        >
           <div className="app-navbar-user-info">
             <strong>{perfil ? perfil.nombre : "Cargando..."}</strong>
             <span>{perfil ? perfil.rol : "Cargando..."}</span>
           </div>
 
-          <Link
-            to={esAdmin ? "/administracion" : profileLink}
-            className="app-navbar-avatar"
-            aria-label="Ver mi perfil"
-          >
-            {avatarInitial}
-          </Link>
-        </div>
+          <span className="app-navbar-avatar">{avatarInitial}</span>
+        </Link>
 
         <button
           type="button"

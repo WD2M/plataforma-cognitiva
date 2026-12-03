@@ -1,3 +1,4 @@
+import { useEffect, useRef, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
@@ -16,6 +17,46 @@ import Navbar from "../../components/Navbar/Navbar";
 function Inicio() {
   const { perfil, escenario, loading } = useAuth();
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const handleStageMove = (e: MouseEvent<HTMLDivElement>) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    const rx = (0.5 - py) * 12;
+    const ry = (px - 0.5) * 14;
+    const mx = `${(px * 100).toFixed(1)}%`;
+    const my = `${(py * 100).toFixed(1)}%`;
+
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+      el.style.setProperty("--mx", mx);
+      el.style.setProperty("--my", my);
+    });
+  };
+
+  const handleStageLeave = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--mx", "50%");
+      el.style.setProperty("--my", "50%");
+    });
+  };
 
   return (
     <div className="home-page">
@@ -54,7 +95,7 @@ function Inicio() {
             <div className="hero-buttons">
               {esAdmin ? (
                 <>
-                  <Link to="/perfil" className="primary-button">
+                  <Link to="/pacientes" className="primary-button">
                     <span>Monitorear pacientes</span>
                     <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
                   </Link>
@@ -78,47 +119,50 @@ function Inicio() {
             </div>
           </div>
 
-          {/* Elemento visual */}
-          <div className="hero-visual">
-            <div className="visual-glow"></div>
+          {/* Elemento visual 3D */}
+          <div
+            ref={stageRef}
+            className="hero-visual"
+            onMouseMove={handleStageMove}
+            onMouseLeave={handleStageLeave}
+          >
+            <div className="visual-glow" aria-hidden="true"></div>
 
-            <div className="brain-card">
-              <div className="brain-symbol">
-                <BrainLogo width={92} height={92} animated />
+            <div className="brain-stage">
+              <div className="brain-visor">
+                <div className="brain-visor-grid" aria-hidden="true"></div>
+                <div className="brain-visor-sheen" aria-hidden="true"></div>
+                <div className="brain-visor-frame" aria-hidden="true"></div>
+
+                <div className="brain-symbol">
+                  <BrainLogo width={104} height={104} animated />
+                </div>
               </div>
 
-              <div className="brain-ring ring-one"></div>
-              <div className="brain-ring ring-two"></div>
-              <div className="brain-ring ring-three"></div>
+              <div className="floating-card card-top">
+                <div className="floating-card-head">
+                  <Layers size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Escenarios</span>
+                </div>
 
-              <div className="brain-dot dot-one"></div>
-              <div className="brain-dot dot-two"></div>
-              <div className="brain-dot dot-three"></div>
-            </div>
-
-            <div className="floating-card card-top">
-              <div className="floating-card-head">
-                <Layers size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>Escenarios</span>
+                <strong className="tabular-nums">
+                  {escenario ? `${escenario.count}` : loading ? "Cargando..." : "0"}
+                </strong>
               </div>
 
-              <strong className="tabular-nums">
-                {escenario ? `${escenario.count}` : loading ? "Cargando..." : "0"}
-              </strong>
-            </div>
+              <div className="floating-card card-bottom">
+                <div className="floating-card-head">
+                  <Activity size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{esAdmin ? "Supervisión" : "Progreso"}</span>
+                </div>
 
-            <div className="floating-card card-bottom">
-              <div className="floating-card-head">
-                <Activity size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>{esAdmin ? "Supervisión" : "Progreso"}</span>
-              </div>
+                <strong className="tabular-nums">
+                  {esAdmin ? "Activa" : "78%"}
+                </strong>
 
-              <strong className="tabular-nums">
-                {esAdmin ? "Activa" : "78%"}
-              </strong>
-
-              <div className="progress-mini">
-                <div></div>
+                <div className="progress-mini">
+                  <div></div>
+                </div>
               </div>
             </div>
           </div>
@@ -170,7 +214,7 @@ function Inicio() {
 
             {/* Progreso / Pacientes */}
             <Link
-              to={esAdmin ? "/perfil" : "/resultados"}
+              to={esAdmin ? "/pacientes" : "/resultados"}
               className="quick-card"
             >
               <div className="quick-icon violet">

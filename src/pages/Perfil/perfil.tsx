@@ -1,4 +1,17 @@
 import { useEffect, useState } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Percent,
+  Plus,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Navbar from "../../components/Navbar/Navbar";
 import { cerrarSesion } from "../../services/authService";
@@ -14,6 +27,10 @@ import { doc, updateDoc, type Timestamp } from "firebase/firestore";
 import { db } from "../../firebase/config";
 
 import "./perfil.css";
+
+interface PerfilProps {
+  vista?: "perfil" | "pacientes";
+}
 
 function formatearFecha(fecha: unknown): string {
   if (!fecha) return "—";
@@ -34,11 +51,13 @@ function formatearFecha(fecha: unknown): string {
   }
 }
 
-function Perfil() {
+function Perfil({ vista = "perfil" }: PerfilProps) {
   const { user, perfil, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
+  const mostrarMonitoreo = esAdmin && vista === "pacientes";
+  const mostrarCuenta = !esAdmin || vista === "perfil";
 
   // Estados edición de perfil personal
   const [editando, setEditando] = useState(false);
@@ -84,6 +103,11 @@ function Perfil() {
       }
 
       if (esAdmin) {
+        if (vista !== "pacientes") {
+          setCargandoPacientes(false);
+          setCargandoResultados(false);
+          return;
+        }
         try {
           setCargandoPacientes(true);
           const diagnostico = await obtenerDiagnosticoPacientes();
@@ -125,7 +149,7 @@ function Perfil() {
     return () => {
       activo = false;
     };
-  }, [authLoading, user, perfil, esAdmin]);
+  }, [authLoading, user, perfil, esAdmin, vista]);
 
   const handleGuardarDatosPersonales = async () => {
     if (!user) return;
@@ -242,155 +266,168 @@ function Perfil() {
         <div className="perfil-heading">
           <div>
             <span className="perfil-eyebrow">
-              {esAdmin ? "CUENTA DE ADMINISTRADOR · SUPERVISIÓN" : "MI CUENTA"}
+              {mostrarMonitoreo
+                ? "SUPERVISIÓN CLÍNICA · MONITOREO"
+                : esAdmin
+                ? "CUENTA DE ADMINISTRADOR · SUPERVISIÓN"
+                : "MI CUENTA"}
             </span>
 
-            <h1>{esAdmin ? "Perfil del Administrador" : "Mi perfil"}</h1>
+            <h1>
+              {mostrarMonitoreo
+                ? "Monitoreo de Pacientes"
+                : esAdmin
+                ? "Perfil del Administrador"
+                : "Mi perfil"}
+            </h1>
 
             <p>
-              {esAdmin
+              {mostrarMonitoreo
                 ? "Monitorea el progreso clínico de los participantes, busca pacientes por nombre o documento y consulta el detalle de cada evaluación."
+                : esAdmin
+                ? "Credenciales e información personal de tu cuenta de administrador."
                 : "Consulta y administra tu información personal."}
             </p>
           </div>
         </div>
 
-        {/* TARJETA PRINCIPAL */}
-        <section className="perfil-card perfil-main-card">
-          <div
-            className="perfil-user-header"
-            style={{ justifyContent: "space-between", flexWrap: "wrap" }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "22px" }}>
-              <div className="perfil-avatar">{inicial}</div>
+        {mostrarCuenta && (
+          <>
+            {/* TARJETA PRINCIPAL */}
+            <section className="perfil-card perfil-main-card">
+              <div className="perfil-user-header perfil-user-header-spread">
+                <div className="perfil-user-identity">
+                  <div className="perfil-avatar">{inicial}</div>
 
-              <div className="perfil-user-name">
-                <h2>{nombreCompleto}</h2>
+                  <div className="perfil-user-name">
+                    <h2>{nombreCompleto}</h2>
 
-                <span className="perfil-role">
-                  {esAdmin
-                    ? "Administrador / Investigador"
-                    : perfil?.rol || "Participante"}
-                </span>
+                    <span className="perfil-role">
+                      {esAdmin
+                        ? "Administrador / Investigador"
+                        : perfil?.rol || "Participante"}
+                    </span>
 
-                <p>{user?.email}</p>
+                    <p>{user?.email}</p>
+                  </div>
+                </div>
+
+                {esAdmin && (
+                  <div className="perfil-header-actions">
+                    <button
+                      className="perfil-secondary-button"
+                      onClick={() => navigate("/administracion")}
+                    >
+                      <span>Ir al Dashboard Administrativo</span>
+                      <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
-            </div>
+            </section>
 
-            {esAdmin && (
-              <div style={{ display: "flex", gap: "10px" }}>
-                <button
-                  className="perfil-secondary-button"
-                  onClick={() => navigate("/administracion")}
-                >
-                  Ir al Dashboard Administrativo →
-                </button>
+            {/* INFORMACIÓN PERSONAL */}
+            <section className="perfil-card">
+              <div className="perfil-card-header">
+                <div>
+                  <h2>Información de la cuenta</h2>
+                  <p>
+                    {esAdmin
+                      ? "Credenciales e identificación del administrador."
+                      : "Información asociada a tu cuenta."}
+                  </p>
+                </div>
+
+                <div className="perfil-edit-actions">
+                  {editando && (
+                    <button
+                      className="perfil-save-button"
+                      onClick={handleGuardarDatosPersonales}
+                      disabled={guardandoPerfil}
+                    >
+                      {guardandoPerfil ? "Guardando..." : "Guardar cambios"}
+                    </button>
+                  )}
+                  <button
+                    className="perfil-edit-button"
+                    onClick={() => {
+                      setErrorPerfil("");
+                      setEditando(!editando);
+                    }}
+                  >
+                    {editando ? "Cancelar" : "Editar"}
+                  </button>
+                </div>
               </div>
-            )}
-          </div>
-        </section>
 
-        {/* INFORMACIÓN PERSONAL */}
-        <section className="perfil-card">
-          <div className="perfil-card-header">
-            <div>
-              <h2>Información de la cuenta</h2>
-              <p>
-                {esAdmin
-                  ? "Credenciales e identificación del administrador."
-                  : "Información asociada a tu cuenta."}
-              </p>
-            </div>
-
-            <div style={{ display: "flex", gap: "8px" }}>
-              {editando && (
-                <button
-                  className="perfil-edit-button"
-                  style={{ background: "#6366f1", color: "white" }}
-                  onClick={handleGuardarDatosPersonales}
-                  disabled={guardandoPerfil}
-                >
-                  {guardandoPerfil ? "Guardando..." : "Guardar cambios"}
-                </button>
-              )}
-              <button
-                className="perfil-edit-button"
-                onClick={() => {
-                  setErrorPerfil("");
-                  setEditando(!editando);
-                }}
-              >
-                {editando ? "Cancelar" : "Editar"}
-              </button>
-            </div>
-          </div>
-
-          {errorPerfil && (
-            <div className="form-error" role="alert" style={{ marginBottom: "12px" }}>
-              {errorPerfil}
-            </div>
-          )}
-
-          <div className="perfil-info-grid">
-            <div className="perfil-field">
-              <label>Nombre</label>
-              {editando ? (
-                <input
-                  className="perfil-input-edit"
-                  value={nombreEdit}
-                  onChange={(e) => setNombreEdit(e.target.value)}
-                />
-              ) : (
-                <div className="perfil-field-value">
-                  {perfil?.nombre || "—"}
+              {errorPerfil && (
+                <div className="form-error perfil-form-error" role="alert">
+                  {errorPerfil}
                 </div>
               )}
-            </div>
 
-            <div className="perfil-field">
-              <label>Apellido</label>
-              {editando ? (
-                <input
-                  className="perfil-input-edit"
-                  value={apellidoEdit}
-                  onChange={(e) => setApellidoEdit(e.target.value)}
-                />
-              ) : (
-                <div className="perfil-field-value">
-                  {perfil?.apellido || "—"}
+              <div className="perfil-info-grid">
+                <div className="perfil-field">
+                  <label>Nombre</label>
+                  {editando ? (
+                    <input
+                      className="perfil-input-edit"
+                      value={nombreEdit}
+                      onChange={(e) => setNombreEdit(e.target.value)}
+                    />
+                  ) : (
+                    <div className="perfil-field-value">
+                      {perfil?.nombre || "—"}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            <div className="perfil-field">
-              <label>Número de documento</label>
-              {editando ? (
-                <input
-                  className="perfil-input-edit"
-                  placeholder="Ej. 1002345678"
-                  value={documentoEdit}
-                  onChange={(e) => setDocumentoEdit(e.target.value)}
-                />
-              ) : (
-                <div className="perfil-field-value">
-                  {perfil?.documento || "Sin registrar"}
+                <div className="perfil-field">
+                  <label>Apellido</label>
+                  {editando ? (
+                    <input
+                      className="perfil-input-edit"
+                      value={apellidoEdit}
+                      onChange={(e) => setApellidoEdit(e.target.value)}
+                    />
+                  ) : (
+                    <div className="perfil-field-value">
+                      {perfil?.apellido || "—"}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            <div className="perfil-field">
-              <label>Correo electrónico</label>
-              <div className="perfil-field-value">
-                {user?.email || perfil?.email || "—"}
+                <div className="perfil-field">
+                  <label>Número de documento</label>
+                  {editando ? (
+                    <input
+                      className="perfil-input-edit"
+                      placeholder="Ej. 1002345678"
+                      value={documentoEdit}
+                      onChange={(e) => setDocumentoEdit(e.target.value)}
+                    />
+                  ) : (
+                    <div className="perfil-field-value">
+                      {perfil?.documento || "Sin registrar"}
+                    </div>
+                  )}
+                </div>
+
+                <div className="perfil-field">
+                  <label>Correo electrónico</label>
+                  <div className="perfil-field-value">
+                    {user?.email || perfil?.email || "—"}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </section>
+            </section>
+          </>
+        )}
 
         {/* =========================================================
             VISTA EXCLUSIVA DEL ADMINISTRADOR: MONITOREO Y BÚSQUEDA
         ========================================================== */}
-        {esAdmin ? (
+        {mostrarMonitoreo ? (
           <>
             {/* ÍNDICES GLOBALES DE SUPERVISIÓN */}
             <section className="perfil-card">
@@ -407,15 +444,18 @@ function Perfil() {
                   className="perfil-secondary-button"
                   onClick={() => navigate("/administracion/nuevo-escenario")}
                 >
-                  + Crear escenario
+                  <Plus size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>Crear escenario</span>
                 </button>
               </div>
 
               <div className="perfil-stats">
                 <div className="perfil-stat">
-                  <span className="perfil-stat-icon">♙</span>
+                  <span className="perfil-stat-icon">
+                    <Users size={18} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
                   <div>
-                    <strong>
+                    <strong className="tabular-nums">
                       {cargandoPacientes ? "..." : totalPacientesMonitoreados}
                     </strong>
                     <span>Pacientes registrados</span>
@@ -423,9 +463,11 @@ function Perfil() {
                 </div>
 
                 <div className="perfil-stat">
-                  <span className="perfil-stat-icon">◉</span>
+                  <span className="perfil-stat-icon">
+                    <Activity size={18} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
                   <div>
-                    <strong>
+                    <strong className="tabular-nums">
                       {cargandoPacientes ? "..." : totalEvaluacionesGlobal}
                     </strong>
                     <span>Evaluaciones registradas</span>
@@ -433,9 +475,11 @@ function Perfil() {
                 </div>
 
                 <div className="perfil-stat">
-                  <span className="perfil-stat-icon">%</span>
+                  <span className="perfil-stat-icon">
+                    <Percent size={18} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
                   <div>
-                    <strong>
+                    <strong className="tabular-nums">
                       {cargandoPacientes
                         ? "..."
                         : promedioGlobalDesempeno !== null
@@ -465,8 +509,10 @@ function Perfil() {
               {errorPermisos && (
                 <div className="admin-permission-alert" role="alert">
                   <div className="admin-alert-header">
-                    <span className="admin-alert-icon">⚠️</span>
-                    <div style={{ flex: 1 }}>
+                    <span className="admin-alert-icon">
+                      <AlertTriangle size={20} strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <div className="admin-alert-body">
                       <strong>Restricción de permisos en Firestore</strong>
                       <p>
                         Tu cuenta no tiene permisos suficientes para consultar la lista completa de usuarios y caracterizaciones. Solo se muestran los registros disponibles para tu sesión. Contacta al administrador del proyecto si necesitas acceso ampliado.
@@ -483,7 +529,9 @@ function Perfil() {
                     e.preventDefault();
                   }}
                 >
-                  <span className="admin-search-icon">🔍</span>
+                  <span className="admin-search-icon" aria-hidden="true">
+                    <Search size={17} strokeWidth={1.75} />
+                  </span>
                   <input
                     type="text"
                     placeholder="Buscar paciente por nombre, apellido o número de documento (C.C. / T.I.)..."
@@ -534,8 +582,7 @@ function Perfil() {
                   </p>
                   <button
                     type="button"
-                    className="admin-search-clear"
-                    style={{ marginTop: "10px" }}
+                    className="admin-search-clear admin-empty-reset"
                     onClick={() => setBusqueda("")}
                   >
                     Restablecer y ver todos los pacientes
@@ -576,11 +623,11 @@ function Perfil() {
 
                         <div className="admin-patient-metrics">
                           <div>
-                            <strong>{paciente.totalPartidas}</strong>
+                            <strong className="tabular-nums">{paciente.totalPartidas}</strong>
                             <span>Partidas</span>
                           </div>
                           <div>
-                            <strong style={{ color: "#6366f1" }}>
+                            <strong className="tabular-nums admin-metric-accent">
                               {paciente.totalPartidas > 0
                                 ? `${paciente.promedioDesempeno}%`
                                 : "—"}
@@ -616,7 +663,7 @@ function Perfil() {
                     <span className="perfil-eyebrow">
                       EXPEDIENTE DEL PACIENTE
                     </span>
-                    <h2 style={{ marginTop: "4px", fontSize: "22px" }}>
+                    <h2 className="admin-expediente-title">
                       {pacienteSeleccionado.nombreCompleto}
                     </h2>
                     <p>
@@ -627,10 +674,11 @@ function Perfil() {
                   </div>
 
                   <button
-                    className="perfil-edit-button"
+                    className="perfil-edit-button perfil-icon-button"
                     onClick={() => setPacienteSeleccionado(null)}
                   >
-                    ✕ Cerrar detalle
+                    <X size={15} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Cerrar detalle</span>
                   </button>
                 </div>
 
@@ -664,14 +712,14 @@ function Perfil() {
                   </div>
                   <div className="summary-pill">
                     <span>Aciertos / Fallos totales</span>
-                    <strong>
+                    <strong className="tabular-nums">
                       {pacienteSeleccionado.aciertosAcumulados} /{" "}
                       {pacienteSeleccionado.fallosAcumulados}
                     </strong>
                   </div>
                   <div className="summary-pill">
                     <span>Desempeño general</span>
-                    <strong style={{ color: "#6366f1" }}>
+                    <strong className="tabular-nums admin-metric-accent">
                       {pacienteSeleccionado.totalPartidas > 0
                         ? `${pacienteSeleccionado.promedioDesempeno}%`
                         : "Sin evaluar"}
@@ -680,15 +728,12 @@ function Perfil() {
                 </div>
 
                 {/* Historial de partidas del paciente con desglose por niveles */}
-                <h3
-                  style={{
-                    fontSize: "16px",
-                    margin: "24px 0 12px",
-                    color: "#202033",
-                  }}
-                >
+                <h3 className="admin-expediente-subtitle">
                   Historial de evaluaciones del paciente (
-                  {pacienteSeleccionado.resultados.length})
+                  <span className="tabular-nums">
+                    {pacienteSeleccionado.resultados.length}
+                  </span>
+                  )
                 </h3>
 
                 {pacienteSeleccionado.resultados.length === 0 ? (
@@ -705,53 +750,42 @@ function Perfil() {
                         <div key={res.id || idx} className="admin-result-item">
                           <div className="admin-result-row">
                             <div>
-                              <strong
-                                style={{
-                                  fontSize: "15px",
-                                  color: "#202033",
-                                  display: "block",
-                                }}
-                              >
+                              <strong className="admin-result-title">
                                 {res.escenarioTitulo || "Memoria visual"}
                               </strong>
-                              <span
-                                style={{ fontSize: "12px", color: "#77778a" }}
-                              >
+                              <span className="admin-result-meta">
                                 {formatearFecha(res.creadoEn)} · Categoría:{" "}
                                 {res.categoria}
                               </span>
                             </div>
 
                             <div className="admin-result-Right">
-                              <div style={{ textAlign: "right" }}>
-                                <strong
-                                  style={{ fontSize: "16px", color: "#6366f1" }}
-                                >
+                              <div className="admin-result-score-col">
+                                <strong className="admin-result-score tabular-nums">
                                   {res.puntuacion}%
                                 </strong>
-                                <span
-                                  style={{
-                                    display: "block",
-                                    fontSize: "12px",
-                                    color: "#77778a",
-                                  }}
-                                >
+                                <span className="admin-result-counts tabular-nums">
                                   {res.aciertosTotales} aciertos ·{" "}
                                   {res.fallosTotales} fallos
                                 </span>
                               </div>
 
                               <button
-                                className="perfil-edit-button"
+                                className="perfil-edit-button perfil-icon-button"
                                 onClick={() =>
                                   setResultadoExpandidoId(
                                     expandido ? null : res.id || String(idx)
                                   )
                                 }
                               >
-                                {expandido
-                                  ? "Ocultar niveles ▲"
-                                  : "Ver desglose ▼"}
+                                <span>
+                                  {expandido ? "Ocultar niveles" : "Ver desglose"}
+                                </span>
+                                {expandido ? (
+                                  <ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" />
+                                ) : (
+                                  <ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" />
+                                )}
                               </button>
                             </div>
                           </div>
@@ -819,62 +853,30 @@ function Perfil() {
                   Aún no hay evaluaciones registradas en la plataforma.
                 </div>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <div className="admin-global-history">
                   {historialGlobalResultados.slice(0, 8).map((item, idx) => (
                     <div
                       key={item.id || idx}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "13px 16px",
-                        background: "#f8f8fc",
-                        borderRadius: "11px",
-                        border: "1px solid #ececf4",
-                      }}
+                      className="admin-global-history-row"
                     >
                       <div>
-                        <strong
-                          style={{
-                            display: "block",
-                            color: "#202033",
-                            fontSize: "14px",
-                          }}
-                        >
+                        <strong className="admin-global-history-name">
                           {item.pacienteNombre}{" "}
-                          <span
-                            style={{
-                              fontWeight: 500,
-                              color: "#6366f1",
-                              fontSize: "12px",
-                            }}
-                          >
+                          <span className="admin-global-history-doc">
                             (Doc: {item.pacienteDocumento})
                           </span>
                         </strong>
-                        <span style={{ fontSize: "12px", color: "#77778a" }}>
+                        <span className="admin-global-history-meta">
                           {item.escenarioTitulo} · {formatearFecha(item.creadoEn)}
                         </span>
                       </div>
 
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "14px",
-                        }}
-                      >
-                        <div style={{ textAlign: "right" }}>
-                          <strong style={{ color: "#6366f1", fontSize: "15px" }}>
+                      <div className="admin-global-history-right">
+                        <div className="admin-result-score-col">
+                          <strong className="admin-global-history-score tabular-nums">
                             {item.puntuacion}%
                           </strong>
-                          <span
-                            style={{
-                              display: "block",
-                              fontSize: "11px",
-                              color: "#77778a",
-                            }}
-                          >
+                          <span className="admin-global-history-counts tabular-nums">
                             {item.aciertosTotales} aciertos /{" "}
                             {item.fallosTotales} fallos
                           </span>
@@ -901,7 +903,7 @@ function Perfil() {
               )}
             </section>
           </>
-        ) : (
+        ) : !esAdmin ? (
           /* =========================================================
               VISTA ESTÁNDAR DEL PARTICIPANTE
           ========================================================== */
@@ -922,9 +924,11 @@ function Perfil() {
 
             <div className="perfil-stats">
               <div className="perfil-stat">
-                <span className="perfil-stat-icon">◉</span>
+                <span className="perfil-stat-icon">
+                  <Activity size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
                 <div>
-                  <strong>
+                  <strong className="tabular-nums">
                     {cargandoResultados ? "..." : totalEscenarios}
                   </strong>
                   <span>Escenarios realizados</span>
@@ -932,9 +936,11 @@ function Perfil() {
               </div>
 
               <div className="perfil-stat">
-                <span className="perfil-stat-icon">%</span>
+                <span className="perfil-stat-icon">
+                  <Percent size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
                 <div>
-                  <strong>
+                  <strong className="tabular-nums">
                     {cargandoResultados
                       ? "..."
                       : promedioPuntuacion !== null
@@ -946,9 +952,11 @@ function Perfil() {
               </div>
 
               <div className="perfil-stat">
-                <span className="perfil-stat-icon">◷</span>
+                <span className="perfil-stat-icon">
+                  <Clock size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
                 <div>
-                  <strong>
+                  <strong className="tabular-nums">
                     {cargandoResultados ? "..." : ultimaActividad}
                   </strong>
                   <span>Última actividad</span>
@@ -957,67 +965,24 @@ function Perfil() {
             </div>
 
             {resultados.length > 0 && (
-              <div
-                style={{
-                  marginTop: "24px",
-                  borderTop: "1px solid #e8e8ef",
-                  paddingTop: "20px",
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: "16px",
-                    marginBottom: "14px",
-                    color: "#333346",
-                  }}
-                >
-                  Historial reciente
-                </h3>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "10px",
-                  }}
-                >
+              <div className="perfil-recent-section">
+                <h3 className="perfil-recent-title">Historial reciente</h3>
+                <div className="perfil-recent-list">
                   {resultados.slice(0, 3).map((r) => (
-                    <div
-                      key={r.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "12px 16px",
-                        background: "#fbfbfe",
-                        borderRadius: "10px",
-                        border: "1px solid #f0f0f5",
-                      }}
-                    >
+                    <div key={r.id} className="perfil-recent-item">
                       <div>
-                        <strong
-                          style={{
-                            display: "block",
-                            color: "#1f1f2e",
-                            fontSize: "14px",
-                          }}
-                        >
+                        <strong className="perfil-recent-item-title">
                           {r.escenarioTitulo || "Escenario"}
                         </strong>
-                        <span style={{ fontSize: "12px", color: "#77778a" }}>
+                        <span className="perfil-recent-item-meta">
                           {formatearFecha(r.creadoEn)} · {r.categoria}
                         </span>
                       </div>
-                      <div style={{ textAlign: "right" }}>
-                        <strong style={{ color: "#6366f1", fontSize: "15px" }}>
+                      <div className="admin-result-score-col">
+                        <strong className="admin-global-history-score tabular-nums">
                           {r.puntuacion}%
                         </strong>
-                        <span
-                          style={{
-                            display: "block",
-                            fontSize: "11px",
-                            color: "#77778a",
-                          }}
-                        >
+                        <span className="admin-global-history-counts tabular-nums">
                           {r.aciertosTotales} aciertos / {r.fallosTotales}{" "}
                           fallos
                         </span>
@@ -1028,22 +993,24 @@ function Perfil() {
               </div>
             )}
           </section>
-        )}
+        ) : null}
 
         {/* SEGURIDAD */}
-        <section className="perfil-card perfil-security">
-          <div>
-            <h2>Sesión</h2>
-            <p>Cierra tu sesión actual de la plataforma interactiva de Increase.</p>
-          </div>
+        {mostrarCuenta && (
+          <section className="perfil-card perfil-security">
+            <div>
+              <h2>Sesión</h2>
+              <p>Cierra tu sesión actual de la plataforma interactiva de Increase.</p>
+            </div>
 
-          <button
-            className="perfil-logout-button"
-            onClick={handleCerrarSesion}
-          >
-            Cerrar sesión
-          </button>
-        </section>
+            <button
+              className="perfil-logout-button"
+              onClick={handleCerrarSesion}
+            >
+              Cerrar sesión
+            </button>
+          </section>
+        )}
       </main>
 
       <footer className="perfil-footer">

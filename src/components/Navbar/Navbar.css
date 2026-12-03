@@ -96,6 +96,15 @@
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+  text-decoration: none;
+  color: inherit;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  transition: background-color 0.18s ease;
+}
+
+.app-navbar-user:hover {
+  background: var(--surface-subtle);
 }
 
 .app-navbar-user-info {
@@ -134,6 +143,7 @@
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+.app-navbar-user:hover .app-navbar-avatar,
 .app-navbar-avatar:hover {
   background: var(--brand-primary);
   color: #ffffff;

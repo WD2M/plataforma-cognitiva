@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  Activity,
+  ArrowRight,
+  CheckCircle2,
+  Info,
+  Layers,
+  Sparkles,
+} from "lucide-react";
 import "./Resultados.css";
 import BrainLogo from "../../components/BrainLogo";
 import Navbar from "../../components/Navbar/Navbar";
@@ -127,11 +135,13 @@ function Resultados() {
 
 
           <Link
-            to={esAdmin ? "/perfil" : "/catalogo"}
+            to={esAdmin ? "/pacientes" : "/catalogo"}
             className="results-action"
           >
-            {esAdmin ? "Buscar paciente por nombre / documento" : "Realizar escenario"}
-            <span>→</span>
+            <span>
+              {esAdmin ? "Buscar paciente por nombre / documento" : "Realizar escenario"}
+            </span>
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </Link>
 
         </section>
@@ -148,7 +158,7 @@ function Resultados() {
           <div className="stat-card">
 
             <div className="stat-icon purple">
-              ◈
+              <Layers size={19} strokeWidth={1.75} aria-hidden="true" />
             </div>
 
             <div className="stat-content">
@@ -157,7 +167,7 @@ function Resultados() {
                 Escenarios realizados
               </span>
 
-              <strong>
+              <strong className="tabular-nums">
                 {cargando ? "..." : total}
               </strong>
 
@@ -175,7 +185,7 @@ function Resultados() {
           <div className="stat-card">
 
             <div className="stat-icon blue">
-              ◉
+              <Activity size={19} strokeWidth={1.75} aria-hidden="true" />
             </div>
 
             <div className="stat-content">
@@ -184,7 +194,7 @@ function Resultados() {
                 Promedio de desempeño
               </span>
 
-              <strong>
+              <strong className="tabular-nums">
                 {cargando ? "..." : `${promedio}%`}
               </strong>
 
@@ -202,7 +212,7 @@ function Resultados() {
           <div className="stat-card">
 
             <div className="stat-icon green">
-              ◷
+              <CheckCircle2 size={19} strokeWidth={1.75} aria-hidden="true" />
             </div>
 
             <div className="stat-content">
@@ -211,7 +221,7 @@ function Resultados() {
                 Aciertos acumulados
               </span>
 
-              <strong>
+              <strong className="tabular-nums">
                 {cargando
                   ? "..."
                   : resultados.reduce((acc, r) => acc + (r.aciertosTotales || 0), 0)}
@@ -231,7 +241,7 @@ function Resultados() {
           <div className="stat-card">
 
             <div className="stat-icon orange">
-              ★
+              <Sparkles size={19} strokeWidth={1.75} aria-hidden="true" />
             </div>
 
             <div className="stat-content">
@@ -240,7 +250,7 @@ function Resultados() {
                 Última actividad
               </span>
 
-              <strong>
+              <strong className="tabular-nums">
                 {cargando
                   ? "..."
                   : ultimaActividad
@@ -290,7 +300,7 @@ function Resultados() {
 
                 <div>
 
-                  <strong>
+                  <strong className="tabular-nums">
                     {cargando ? "..." : promedio}
                   </strong>
 
@@ -335,7 +345,7 @@ function Resultados() {
                     <div className="bar-item" key={categoria}>
                       <div className="bar-header">
                         <span>{categoria}</span>
-                        <strong>{catPromedio}%</strong>
+                        <strong className="tabular-nums">{catPromedio}%</strong>
                       </div>
                       <div className="bar">
                         <div
@@ -347,7 +357,7 @@ function Resultados() {
                   );
                 })
               ) : (
-                <p style={{ color: "#77778a", fontSize: "14px" }}>
+                <p className="results-empty-state">
                   Aún no has completado escenarios para calcular tu desempeño por categoría.
                 </p>
               )}
@@ -418,24 +428,26 @@ function Resultados() {
             {/* Filas */}
 
             {cargando ? (
-              <div style={{ padding: "24px", textAlign: "center", color: "#77778a" }}>
+              <div className="results-table-empty">
                 Cargando historial de resultados...
               </div>
             ) : resultados.length === 0 ? (
-              <div style={{ padding: "32px", textAlign: "center", color: "#77778a" }}>
+              <div className="results-table-empty">
                 Aún no tienes resultados registrados. Completa una actividad desde el catálogo.
               </div>
             ) : (
               resultados.map((resultado) => (
                 <div className="history-row" key={resultado.id}>
                   <div className="scenario-name">
-                    <div className="scenario-icon">◈</div>
+                    <div className="scenario-icon">
+                      <Layers size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </div>
                     <div>
-                      <strong style={{ display: "block" }}>
+                      <strong className="results-scenario-title">
                         {resultado.escenarioTitulo || "Escenario"}
                       </strong>
                       {esAdmin && (
-                        <small style={{ color: "#6366f1", fontSize: "11px" }}>
+                        <small className="results-patient-tag">
                           Paciente: {resultado.usuarioNombre || "Participante"}
                         </small>
                       )}
@@ -444,14 +456,14 @@ function Resultados() {
 
                   <span className="category">{resultado.categoria || "General"}</span>
 
-                  <span className="date">{formatearFecha(resultado.creadoEn)}</span>
+                  <span className="date tabular-nums">{formatearFecha(resultado.creadoEn)}</span>
 
-                  <span className="time">
+                  <span className="time tabular-nums">
                     {resultado.aciertosTotales ?? 0} aciertos / {resultado.fallosTotales ?? 0} fallos
                   </span>
 
                   <div className="score">
-                    <strong>{resultado.puntuacion}%</strong>
+                    <strong className="tabular-nums">{resultado.puntuacion}%</strong>
                     <div className="mini-bar">
                       <div
                         style={{
@@ -478,7 +490,7 @@ function Resultados() {
         <section className="results-note">
 
           <div className="note-icon">
-            i
+            <Info size={18} strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div>
