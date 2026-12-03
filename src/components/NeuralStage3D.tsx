@@ -3,6 +3,7 @@ import { useEffect, useRef, type MutableRefObject } from "react";
 interface NeuralStage3DProps {
   pointerRef: MutableRefObject<{ x: number; y: number }>;
   className?: string;
+  theme?: "dark" | "light";
 }
 
 interface Node3D {
@@ -13,10 +14,19 @@ interface Node3D {
   size: number;
 }
 
-const COLORS = ["#1E3A8A", "#4F46E5", "#9333EA"];
+const DARK_COLORS = ["#1E3A8A", "#4F46E5", "#9333EA"];
+const LIGHT_COLORS = [
+  "rgba(255, 255, 255, 0.94)",
+  "rgba(196, 181, 253, 0.94)",
+  "rgba(224, 231, 255, 0.9)",
+];
 const NODE_COUNT = 55;
 
-function createNeuralNodes(): { nodes: Node3D[]; edges: [number, number][] } {
+function createNeuralNodes(theme: "dark" | "light"): {
+  nodes: Node3D[];
+  edges: [number, number][];
+} {
+  const palette = theme === "light" ? LIGHT_COLORS : DARK_COLORS;
   const nodes: Node3D[] = [];
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < NODE_COUNT; i++) {
@@ -28,7 +38,7 @@ function createNeuralNodes(): { nodes: Node3D[]; edges: [number, number][] } {
       x: Math.cos(theta) * r * radialScale,
       y: y * radialScale,
       z: Math.sin(theta) * r * radialScale,
-      color: COLORS[i % COLORS.length],
+      color: palette[i % palette.length],
       size: 2.1 + (i % 3) * 0.85,
     });
   }
@@ -44,7 +54,11 @@ function createNeuralNodes(): { nodes: Node3D[]; edges: [number, number][] } {
   return { nodes, edges };
 }
 
-export default function NeuralStage3D({ pointerRef, className = "" }: NeuralStage3DProps) {
+export default function NeuralStage3D({
+  pointerRef,
+  className = "",
+  theme = "dark",
+}: NeuralStage3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -53,7 +67,7 @@ export default function NeuralStage3D({ pointerRef, className = "" }: NeuralStag
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const { nodes, edges } = createNeuralNodes();
+    const { nodes, edges } = createNeuralNodes(theme);
     let width = 0;
     let height = 0;
     let rafId = 0;
@@ -107,10 +121,11 @@ export default function NeuralStage3D({ pointerRef, className = "" }: NeuralStag
       });
 
       ctx.lineWidth = 1;
+      const edgeAlphaScale = theme === "light" ? 0.45 : 0.34;
       for (const [a, b] of edges) {
         const p1 = projected[a];
         const p2 = projected[b];
-        ctx.globalAlpha = Math.min(p1.depth, p2.depth) * 0.34;
+        ctx.globalAlpha = Math.min(p1.depth, p2.depth) * edgeAlphaScale;
         ctx.strokeStyle = nodes[a].color;
         ctx.beginPath();
         ctx.moveTo(p1.sx, p1.sy);
@@ -136,7 +151,7 @@ export default function NeuralStage3D({ pointerRef, className = "" }: NeuralStag
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [pointerRef]);
+  }, [pointerRef, theme]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

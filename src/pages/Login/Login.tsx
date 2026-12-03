@@ -78,7 +78,11 @@ function Login() {
         onMouseMove={handleInfoMouseMove}
         onMouseLeave={handleInfoMouseLeave}
       >
-        <NeuralStage3D pointerRef={pointerRef} className="login-neural-stage" />
+        <NeuralStage3D
+          pointerRef={pointerRef}
+          className="login-neural-stage"
+          theme="light"
+        />
 
         <div className="brand">
           <div className="brand-icon">

@@ -112,7 +112,11 @@ function Registro() {
         onMouseMove={handleInfoMouseMove}
         onMouseLeave={handleInfoMouseLeave}
       >
-        <NeuralStage3D pointerRef={pointerRef} className="register-neural-stage" />
+        <NeuralStage3D
+          pointerRef={pointerRef}
+          className="register-neural-stage"
+          theme="light"
+        />
 
         <div className="register-brand">
           <div className="register-brand-icon">
