@@ -2,13 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import {
   guardarOActualizarResultadoSesion,
-  type DatosUnityEscenario,
+  sanitizarDatosUnity,
 } from "../../services/resultadosService";
+
+const DEV_TUNNEL_IFRAME_URL = "https://1lxldbc3-3000.use2.devtunnels.ms/";
+const DEV_TUNNEL_IFRAME_ORIGIN = new URL(DEV_TUNNEL_IFRAME_URL).origin;
 
 export default function Escenario() {
   const { user, perfil } = useAuth();
 
   const [estado, setEstado] = useState("Esperando inicio de la actividad...");
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const guardando = useRef(false);
   const sesionDocIdRef = useRef<string | null>(null);
   const ultimoHashPartida = useRef<string>("");
@@ -16,6 +20,29 @@ export default function Escenario() {
 
   useEffect(() => {
     function recibirResultados(event: MessageEvent) {
+      const origenesPermitidos = new Set([
+        DEV_TUNNEL_IFRAME_ORIGIN,
+        window.location.origin,
+      ]);
+
+      if (!origenesPermitidos.has(event.origin)) {
+        console.warn(
+          "Mensaje postMessage rechazado por origen no autorizado:",
+          event.origin
+        );
+        return;
+      }
+
+      if (
+        !iframeRef.current?.contentWindow ||
+        event.source !== iframeRef.current.contentWindow
+      ) {
+        console.warn(
+          "Mensaje postMessage rechazado: el remitente no coincide con el iframe activo."
+        );
+        return;
+      }
+
       if (!event.data || event.data.tipo !== "RESULTADOS_ESCENARIO") {
         return;
       }
@@ -26,17 +53,13 @@ export default function Escenario() {
       }
 
       try {
-        const resultado: DatosUnityEscenario =
+        const crudo: unknown =
           typeof event.data.datos === "string"
             ? JSON.parse(event.data.datos)
             : event.data.datos;
 
-        if (
-          !resultado ||
-          !Number.isFinite(resultado.fallosNivel1) ||
-          !Number.isFinite(resultado.fallosNivel2) ||
-          !Number.isFinite(resultado.fallosNivel3)
-        ) {
+        const resultado = sanitizarDatosUnity(crudo);
+        if (!resultado) {
           return;
         }
 
@@ -125,7 +148,8 @@ export default function Escenario() {
       <h1>Escenario cognitivo</h1>
 
       <iframe
-        src="https://1lxldbc3-3000.use2.devtunnels.ms/"
+        ref={iframeRef}
+        src={DEV_TUNNEL_IFRAME_URL}
         title="Escenario de memoria visual"
         width="100%"
         height="700"

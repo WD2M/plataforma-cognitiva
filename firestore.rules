@@ -29,11 +29,19 @@ service cloud.firestore {
       allow read: if isOwner(userId) || isAdmin();
 
       allow create: if isOwner(userId)
-        && request.resource.data.rol == 'participante';
+        && request.resource.data.rol == 'participante'
+        && request.resource.data.estado == false;
 
       allow update: if (
           isOwner(userId)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol'])
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol', 'uid', 'email', 'creadoEn'])
+          && (
+            request.resource.data.estado == resource.data.estado
+            || (
+              request.resource.data.estado == true
+              && existsAfter(/databases/$(database)/documents/caracterizaciones/$(userId))
+            )
+          )
         )
         || isAdmin();
 
@@ -46,7 +54,22 @@ service cloud.firestore {
 
     match /caracterizaciones/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
+      allow write: if isOwner(userId)
+        && request.resource.data.usuarioId == userId
+        && request.resource.data.consentimientoPrivacidad == true
+        && request.resource.data.documento is string
+        && request.resource.data.documento.size() > 0
+        && request.resource.data.edad is number
+        && request.resource.data.edad >= 1
+        && request.resource.data.edad <= 120
+        && request.resource.data.frecuenciaOlvidos is number
+        && request.resource.data.frecuenciaOlvidos >= 1
+        && request.resource.data.frecuenciaOlvidos <= 5
+        && request.resource.data.percepcionDificultadesAtencion is number
+        && request.resource.data.percepcionDificultadesAtencion >= 1
+        && request.resource.data.percepcionDificultadesAtencion <= 5
+        && request.resource.data.objetivos is list
+        && request.resource.data.objetivos.size() > 0;
     }
 
     // ------------------------------------------
@@ -64,7 +87,16 @@ service cloud.firestore {
 
     match /resultados/{resultadoId} {
       allow create: if isAuthenticated()
-        && request.resource.data.userUid == request.auth.uid;
+        && request.resource.data.userUid == request.auth.uid
+        && request.resource.data.puntuacion is number
+        && request.resource.data.puntuacion >= 0
+        && request.resource.data.puntuacion <= 100
+        && request.resource.data.aciertosTotales is number
+        && request.resource.data.aciertosTotales >= 0
+        && request.resource.data.fallosTotales is number
+        && request.resource.data.fallosTotales >= 0
+        && request.resource.data.intentosTotales is number
+        && request.resource.data.intentosTotales >= 0;
 
       allow read: if isAuthenticated()
         && (resource.data.userUid == request.auth.uid || isAdmin());

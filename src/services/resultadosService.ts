@@ -1,10 +1,7 @@
 import {
   addDoc,
   collection,
-  doc,
-  setDoc,
   getDocs,
-  deleteDoc,
   query,
   where,
   orderBy,
@@ -51,6 +48,77 @@ export interface RegistroResultado {
   intentosTotales: number;
   datosUnity: DatosUnityEscenario;
   creadoEn?: Timestamp | Date | null;
+}
+
+const MAX_CONTADOR_NIVEL = 10000;
+
+function sanitizarEnteroNoNegativo(valor: unknown, max = MAX_CONTADOR_NIVEL): number | null {
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+    return null;
+  }
+  return Math.min(max, Math.trunc(valor));
+}
+
+function sanitizarEnteroOpcional(valor: unknown, max = MAX_CONTADOR_NIVEL): number {
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+    return 0;
+  }
+  return Math.min(max, Math.trunc(valor));
+}
+
+function sanitizarVolumen(valor: unknown): number {
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+    return 0;
+  }
+  return Math.min(100, valor);
+}
+
+function sanitizarTextoCorto(valor: unknown, fallback = ""): string {
+  if (typeof valor !== "string") return fallback;
+  return valor.trim().slice(0, 100);
+}
+
+/**
+ * Valida y acota los datos recibidos desde el iframe de Unity WebGL vía postMessage.
+ * Retorna null si el payload no es un objeto válido o contiene contadores de fallos inválidos.
+ */
+export function sanitizarDatosUnity(raw: unknown): DatosUnityEscenario | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+
+  const d = raw as Record<string, unknown>;
+  const fallosNivel1 = sanitizarEnteroNoNegativo(d.fallosNivel1);
+  const fallosNivel2 = sanitizarEnteroNoNegativo(d.fallosNivel2);
+  const fallosNivel3 = sanitizarEnteroNoNegativo(d.fallosNivel3);
+
+  if (fallosNivel1 === null || fallosNivel2 === null || fallosNivel3 === null) {
+    return null;
+  }
+
+  return {
+    nombreActualPlayer: sanitizarTextoCorto(d.nombreActualPlayer, "Participante"),
+    nombreHombre: sanitizarTextoCorto(d.nombreHombre),
+    nombreMujer: sanitizarTextoCorto(d.nombreMujer),
+    avatar: sanitizarEnteroOpcional(d.avatar, 100),
+    colorCarro: sanitizarEnteroOpcional(d.colorCarro, 100),
+    isMutedVolumen: Boolean(d.isMutedVolumen),
+    musicaVolumen: sanitizarVolumen(d.musicaVolumen),
+    EfectosVolumen: sanitizarVolumen(d.EfectosVolumen),
+    primeraVezEntrando: Boolean(d.primeraVezEntrando),
+    intentosNivelTutorial: sanitizarEnteroOpcional(d.intentosNivelTutorial),
+    intentosNivel1: sanitizarEnteroOpcional(d.intentosNivel1),
+    intentosNivel2: sanitizarEnteroOpcional(d.intentosNivel2),
+    intentosNivel3: sanitizarEnteroOpcional(d.intentosNivel3),
+    aciertosNivelTutorial: sanitizarEnteroOpcional(d.aciertosNivelTutorial),
+    aciertosNivel1: sanitizarEnteroOpcional(d.aciertosNivel1),
+    aciertosNivel2: sanitizarEnteroOpcional(d.aciertosNivel2),
+    aciertosNivel3: sanitizarEnteroOpcional(d.aciertosNivel3),
+    fallosNivelTutorial: sanitizarEnteroOpcional(d.fallosNivelTutorial),
+    fallosNivel1,
+    fallosNivel2,
+    fallosNivel3,
+  };
 }
 
 // Calcular porcentaje de acierto basado en todos los niveles jugados (incluyendo Tutorial si hubo aciertos/fallos)
@@ -103,10 +171,9 @@ export function calcularPuntuacion(datos: DatosUnityEscenario): {
   };
 }
 
-// Guardar o actualizar el resultado de la sesión actual en Firestore
-// Si se pasa `sesionDocId`, actualiza ese mismo informe para consolidar todos los aciertos/fallos en un único reporte final
+// Guardar el resultado de la sesión actual como documento inmutable en Firestore
 export async function guardarOActualizarResultadoSesion(
-  sesionDocId: string | null,
+  _sesionDocId: string | null,
   userUid: string,
   usuarioNombre: string,
   usuarioEmail: string,
@@ -132,14 +199,10 @@ export async function guardarOActualizarResultadoSesion(
     creadoEn: serverTimestamp(),
   };
 
-  if (sesionDocId) {
-    const docRef = doc(db, "resultados", sesionDocId);
-    await setDoc(docRef, payload, { merge: true });
-    return sesionDocId;
-  } else {
-    const docRef = await addDoc(collection(db, "resultados"), payload);
-    return docRef.id;
-  }
+  // Las reglas de Firestore exigen inmutabilidad (allow update, delete: if false),
+  // por lo que cada snapshot válido de partida se registra como un documento nuevo.
+  const docRef = await addDoc(collection(db, "resultados"), payload);
+  return docRef.id;
 }
 
 // Mantener alias por compatibilidad
@@ -216,41 +279,13 @@ function normalizarDocumento(id: string, raw: Record<string, any>): RegistroResu
   };
 }
 
-// Limpiar únicamente registros basura con 0 aciertos y 0 fallos (como cambios de color de carro o menús)
-// NUNCA borra partidas que sí tengan al menos 1 acierto o 1 fallo.
-export async function limpiarRegistrosBasuraUsuario(userUid: string): Promise<void> {
-  try {
-    const q = query(
-      collection(db, "resultados"),
-      where("userUid", "==", userUid)
-    );
-    const snap = await getDocs(q);
-    const promesasBorrado: Promise<void>[] = [];
-
-    for (const d of snap.docs) {
-      const normalizado = normalizarDocumento(d.id, d.data());
-      if (!normalizado) {
-        // Solo si tiene 0 aciertos y 0 fallos se elimina de Firestore
-        promesasBorrado.push(deleteDoc(doc(db, "resultados", d.id)));
-      }
-    }
-
-    if (promesasBorrado.length > 0) {
-      await Promise.all(promesasBorrado);
-    }
-  } catch (e) {
-    console.warn("No se pudieron limpiar registros vacíos:", e);
-  }
-}
-
-// Obtener historial de resultados de un usuario (conservando todas las partidas jugadas)
+// Obtener historial de resultados de un usuario (conservando todas las partidas jugadas).
+// Los registros con 0 aciertos, 0 fallos y 0 puntuación se filtran en memoria al normalizar,
+// respetando la inmutabilidad (allow delete: if false) en firestore.rules.
 export async function obtenerResultadosUsuario(
   userUid: string
 ): Promise<RegistroResultado[]> {
   try {
-    // Limpieza rápida solo de registros en 0 (color de carro, menús, etc.)
-    await limpiarRegistrosBasuraUsuario(userUid);
-
     const q = query(
       collection(db, "resultados"),
       where("userUid", "==", userUid),

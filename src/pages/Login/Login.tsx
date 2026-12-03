@@ -12,8 +12,8 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [, setError] = useState("");
-  const [, setCargando] = useState(false);
+  const [error, setError] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   const handleLogin = async (
   e: React.FormEvent<HTMLFormElement>
@@ -25,7 +25,7 @@ function Login() {
   try {
     setCargando(true);
 
-    await iniciarSesion(email, password);
+    await iniciarSesion(email.trim(), password);
 
     navigate("/");
 
@@ -34,9 +34,13 @@ function Login() {
     console.error(error);
 
     if (
-      error.code === "auth/invalid-credential"
+      error.code === "auth/invalid-credential" ||
+      error.code === "auth/user-not-found" ||
+      error.code === "auth/wrong-password"
     ) {
       setError("Correo o contraseña incorrectos.");
+    } else if (error.code === "auth/too-many-requests") {
+      setError("Demasiados intentos fallidos. Intenta nuevamente más tarde.");
     } else {
       setError("No fue posible iniciar sesión.");
     }
@@ -187,25 +191,22 @@ function Login() {
             </div>
 
 
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
+            )}
+
             <button
               type="submit"
               className="login-button"
+              disabled={cargando}
             >
-              Iniciar sesión
+              {cargando ? "Iniciando sesión..." : "Iniciar sesión"}
               <span>→</span>
             </button>
 
           </form>
-
-
-          <div className="divider">
-            <span>o</span>
-          </div>
-
-
-          <button className="guest-button">
-            Explorar como invitado
-          </button>
 
 
           <p className="register-text">

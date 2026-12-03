@@ -20,7 +20,7 @@ function ProtectedAdmin({ children }: Props) {
     return <Navigate to="/login" replace />;
   }
 
-  if (perfil?.rol !== "administrador") {
+  if (perfil?.rol?.toLowerCase() !== "administrador") {
     return <Navigate to="/" replace />;
   }
 

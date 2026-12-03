@@ -27,13 +27,23 @@ function Registro() {
 
   setError("");
 
+  const nombreLimpio = nombre.trim();
+  const apellidoLimpio = apellido.trim();
+  const documentoLimpio = documento.trim();
+  const emailLimpio = email.trim();
+
+  if (!nombreLimpio || !apellidoLimpio || !documentoLimpio) {
+    setError("Nombre, apellido y número de documento son obligatorios.");
+    return;
+  }
+
   if (password !== confirmPassword) {
     setError("Las contraseñas no coinciden.");
     return;
   }
 
-  if (password.length < 6) {
-    setError("La contraseña debe tener al menos 6 caracteres.");
+  if (password.length < 8) {
+    setError("La contraseña debe tener al menos 8 caracteres.");
     return;
   }
 
@@ -41,11 +51,11 @@ function Registro() {
     setCargando(true);
 
     await registrarUsuario(
-      nombre,
-      apellido,
-      email,
+      nombreLimpio,
+      apellidoLimpio,
+      emailLimpio,
       password,
-      documento
+      documentoLimpio
     );
 
     navigate("/");
@@ -68,12 +78,6 @@ function Registro() {
     setCargando(false);
   }
 };
-
-{error && (
-  <div className="form-error">
-    {error}
-  </div>
-)}
 
   return (
     <div className="register-page">
@@ -419,6 +423,12 @@ function Registro() {
 
             </label>
 
+
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
+            )}
 
             {/* Botón */}
 

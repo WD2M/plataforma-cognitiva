@@ -46,6 +46,7 @@ function Perfil() {
   const [apellidoEdit, setApellidoEdit] = useState("");
   const [documentoEdit, setDocumentoEdit] = useState("");
   const [guardandoPerfil, setGuardandoPerfil] = useState(false);
+  const [errorPerfil, setErrorPerfil] = useState("");
 
   // Estados para Participante
   const [resultados, setResultados] = useState<RegistroResultado[]>([]);
@@ -56,7 +57,6 @@ function Perfil() {
   const [cargandoPacientes, setCargandoPacientes] = useState(true);
   const [busqueda, setBusqueda] = useState("");
   const [errorPermisos, setErrorPermisos] = useState(false);
-  const [mostrarReglas, setMostrarReglas] = useState(false);
   const [pacienteSeleccionado, setPacienteSeleccionado] =
     useState<PacienteMonitoreo | null>(null);
   const [resultadoExpandidoId, setResultadoExpandidoId] = useState<
@@ -127,17 +127,28 @@ function Perfil() {
 
   const handleGuardarDatosPersonales = async () => {
     if (!user) return;
+    const nombreLimpio = nombreEdit.trim();
+    const apellidoLimpio = apellidoEdit.trim();
+    const documentoLimpio = documentoEdit.trim();
+
+    if (!nombreLimpio || !apellidoLimpio) {
+      setErrorPerfil("El nombre y el apellido no pueden estar vacíos.");
+      return;
+    }
+
     try {
+      setErrorPerfil("");
       setGuardandoPerfil(true);
       await updateDoc(doc(db, "users", user.uid), {
-        nombre: nombreEdit.trim(),
-        apellido: apellidoEdit.trim(),
-        documento: documentoEdit.trim(),
+        nombre: nombreLimpio,
+        apellido: apellidoLimpio,
+        documento: documentoLimpio,
       });
       setEditando(false);
       window.location.reload();
     } catch (error) {
       console.error("Error actualizando perfil:", error);
+      setErrorPerfil("No fue posible guardar los cambios. Intenta nuevamente.");
     } finally {
       setGuardandoPerfil(false);
     }
@@ -302,12 +313,21 @@ function Perfil() {
               )}
               <button
                 className="perfil-edit-button"
-                onClick={() => setEditando(!editando)}
+                onClick={() => {
+                  setErrorPerfil("");
+                  setEditando(!editando);
+                }}
               >
                 {editando ? "Cancelar" : "Editar"}
               </button>
             </div>
           </div>
+
+          {errorPerfil && (
+            <div className="form-error" role="alert" style={{ marginBottom: "12px" }}>
+              {errorPerfil}
+            </div>
+          )}
 
           <div className="perfil-info-grid">
             <div className="perfil-field">
@@ -441,46 +461,14 @@ function Perfil() {
 
               {/* Alerta si las reglas de Firestore están bloqueando la lectura de la colección de usuarios */}
               {errorPermisos && (
-                <div className="admin-permission-alert">
+                <div className="admin-permission-alert" role="alert">
                   <div className="admin-alert-header">
                     <span className="admin-alert-icon">⚠️</span>
                     <div style={{ flex: 1 }}>
-                      <strong>Atención: Restricción de lectura en Firestore detectada</strong>
+                      <strong>Restricción de permisos en Firestore</strong>
                       <p>
-                        Las reglas de seguridad de Firebase actualmente impiden que la cuenta de administrador consulte la lista completa de documentos en <code>users</code> y <code>caracterizaciones</code>. Por esta razón, únicamente se pueden mostrar los pacientes con partidas jugadas.
+                        Tu cuenta no tiene permisos suficientes para consultar la lista completa de usuarios y caracterizaciones. Solo se muestran los registros disponibles para tu sesión. Contacta al administrador del proyecto si necesitas acceso ampliado.
                       </p>
-                      <button
-                        type="button"
-                        className="admin-rules-toggle"
-                        onClick={() => setMostrarReglas(!mostrarReglas)}
-                      >
-                        {mostrarReglas ? "▲ Ocultar reglas necesarias" : "▼ Ver reglas requeridas para Firebase Console"}
-                      </button>
-                      {mostrarReglas && (
-                        <pre className="admin-rules-box">
-{`// Copia y pega esto en Firebase Console > Firestore Database > Reglas:
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && (request.auth.uid == userId || request.resource.data.rol == 'administrador');
-    }
-    match /caracterizaciones/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /resultados/{docId} {
-      allow read, write: if request.auth != null;
-    }
-    match /escenarios/{docId} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-  }
-}`}
-                        </pre>
-                      )}
                     </div>
                   </div>
                 </div>

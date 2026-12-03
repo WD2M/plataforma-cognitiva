@@ -69,6 +69,8 @@ function Catalogo() {
                 "Explora esta actividad interactiva.",
               category: categoria,
               image:
+                data.imgUrl ??
+                data.imagenUrl ??
                 data.image ??
                 data.imagen ??
                 defaultImages[claveCategoria] ??

@@ -7,8 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import {
   guardarOActualizarResultadoSesion,
-  type DatosUnityEscenario,
+  sanitizarDatosUnity,
 } from "../../services/resultadosService";
+
+const UNITY_IFRAME_URL = "https://wd2m.github.io/PruebaWebGL/JuegoCarro/";
+const UNITY_IFRAME_ORIGIN = new URL(UNITY_IFRAME_URL).origin;
 
 
 
@@ -73,6 +76,7 @@ function Escenario() {
     escenarios[id as unknown as keyof typeof escenarios] ?? escenarios[1];
 
   const [estado, setEstado] = useState("Esperando inicio de la actividad...");
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const guardando = useRef(false);
   const sesionDocIdRef = useRef<string | null>(null);
   const ultimoHashPartida = useRef<string>("");
@@ -80,6 +84,29 @@ function Escenario() {
 
   useEffect(() => {
     function recibirResultados(event: MessageEvent) {
+      const origenesPermitidos = new Set([
+        UNITY_IFRAME_ORIGIN,
+        window.location.origin,
+      ]);
+
+      if (!origenesPermitidos.has(event.origin)) {
+        console.warn(
+          "Mensaje postMessage rechazado por origen no autorizado:",
+          event.origin
+        );
+        return;
+      }
+
+      if (
+        !iframeRef.current?.contentWindow ||
+        event.source !== iframeRef.current.contentWindow
+      ) {
+        console.warn(
+          "Mensaje postMessage rechazado: el remitente no coincide con el iframe activo."
+        );
+        return;
+      }
+
       if (!event.data || event.data.tipo !== "RESULTADOS_ESCENARIO") {
         return;
       }
@@ -90,18 +117,14 @@ function Escenario() {
       }
 
       try {
-        const resultado: DatosUnityEscenario =
+        const crudo: unknown =
           typeof event.data.datos === "string"
             ? JSON.parse(event.data.datos)
             : event.data.datos;
 
-        // 1. Validar formato numérico básico
-        if (
-          !resultado ||
-          !Number.isFinite(resultado.fallosNivel1) ||
-          !Number.isFinite(resultado.fallosNivel2) ||
-          !Number.isFinite(resultado.fallosNivel3)
-        ) {
+        // 1. Validar y sanitizar formato numérico y límites lógicos
+        const resultado = sanitizarDatosUnity(crudo);
+        if (!resultado) {
           return;
         }
 
@@ -300,8 +323,8 @@ function Escenario() {
           <div className="webgl-container">
 
             <iframe
-              //src={escenario.webglUrl}
-              src="https://wd2m.github.io/PruebaWebGL/JuegoCarro/"
+              ref={iframeRef}
+              src={UNITY_IFRAME_URL}
               title={escenario.titulo}
               className="webgl-frame"
               allowFullScreen
