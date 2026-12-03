@@ -12,12 +12,14 @@ import "./Inicio.css";
 
 import { useAuth } from "../../context/AuthContext";
 import BrainLogo from "../../components/BrainLogo";
+import NeuralStage3D from "../../components/NeuralStage3D";
 import Navbar from "../../components/Navbar/Navbar";
 
 function Inicio() {
   const { perfil, escenario, loading } = useAuth();
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
   const stageRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -32,29 +34,32 @@ function Inicio() {
     const rect = el.getBoundingClientRect();
     const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-    const rx = (0.5 - py) * 12;
-    const ry = (px - 0.5) * 14;
-    const mx = `${(px * 100).toFixed(1)}%`;
-    const my = `${(py * 100).toFixed(1)}%`;
+    const nx = (px - 0.5) * 2;
+    const ny = (py - 0.5) * 2;
+    const rx = (0.5 - py) * 10;
+    const ry = (px - 0.5) * 12;
+
+    pointerRef.current = { x: nx, y: ny };
 
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty("--px", nx.toFixed(3));
+      el.style.setProperty("--py", ny.toFixed(3));
       el.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
       el.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
-      el.style.setProperty("--mx", mx);
-      el.style.setProperty("--my", my);
     });
   };
 
   const handleStageLeave = () => {
     const el = stageRef.current;
+    pointerRef.current = { x: 0, y: 0 };
     if (!el) return;
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty("--px", "0");
+      el.style.setProperty("--py", "0");
       el.style.setProperty("--rx", "0deg");
       el.style.setProperty("--ry", "0deg");
-      el.style.setProperty("--mx", "50%");
-      el.style.setProperty("--my", "50%");
     });
   };
 
@@ -129,14 +134,10 @@ function Inicio() {
             <div className="visual-glow" aria-hidden="true"></div>
 
             <div className="brain-stage">
-              <div className="brain-visor">
-                <div className="brain-visor-grid" aria-hidden="true"></div>
-                <div className="brain-visor-sheen" aria-hidden="true"></div>
-                <div className="brain-visor-frame" aria-hidden="true"></div>
+              <NeuralStage3D pointerRef={pointerRef} className="neural-canvas" />
 
-                <div className="brain-symbol">
-                  <BrainLogo width={104} height={104} animated />
-                </div>
+              <div className="brain-symbol">
+                <BrainLogo width={112} height={112} animated />
               </div>
 
               <div className="floating-card card-top">
