@@ -1,7 +1,9 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -19,8 +21,9 @@ export interface PerfilUsuario {
   estado: boolean;
   documento?: string;
 }
-interface Escenarios{
-  count: 0
+
+interface Escenarios {
+  count: number;
 }
 
 interface AuthContextType {
@@ -28,67 +31,126 @@ interface AuthContextType {
   perfil: PerfilUsuario | null;
   escenario: Escenarios | null;
   loading: boolean;
+  profileError: string | null;
+  recargarPerfil: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   perfil: null,
-  loading: true,
   escenario: null,
+  loading: true,
+  profileError: null,
+  recargarPerfil: async () => {},
 });
 
 interface Props {
   children: ReactNode;
 }
 
+const MAX_REINTENTOS_PERFIL = 3;
+const RETRASO_REINTENTO_MS = 350;
+
+function esperar(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export function AuthProvider({ children }: Props) {
   const [user, setUser] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<PerfilUsuario | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [escenario, setEscenario] = useState<Escenarios | null>(null);
+  const solicitudIdRef = useRef(0);
+
+  const cargarPerfilYConteo = useCallback(async (currentUser: User) => {
+    const solicitudId = ++solicitudIdRef.current;
+    const esObsoleta = () => solicitudId !== solicitudIdRef.current;
+
+    setLoading(true);
+    setProfileError(null);
+
+    try {
+      const usuarioRef = doc(db, "users", currentUser.uid);
+      let usuarioSnap = await getDoc(usuarioRef);
+
+      // Reintento corto ante race condition tras createUserWithEmailAndPassword + setDoc
+      for (
+        let intento = 1;
+        !usuarioSnap.exists() && intento < MAX_REINTENTOS_PERFIL;
+        intento++
+      ) {
+        await esperar(RETRASO_REINTENTO_MS);
+        if (esObsoleta()) return;
+        usuarioSnap = await getDoc(usuarioRef);
+      }
+
+      if (esObsoleta()) return;
+
+      if (usuarioSnap.exists()) {
+        setPerfil(usuarioSnap.data() as PerfilUsuario);
+        setProfileError(null);
+      } else {
+        setPerfil(null);
+        setProfileError(
+          "No encontramos tu perfil de usuario. Si acabas de crear tu cuenta, intenta nuevamente."
+        );
+      }
+
+      try {
+        const escenariosRef = collection(db, "escenarios");
+        const escenariosSnap = await getCountFromServer(escenariosRef);
+        if (!esObsoleta() && escenariosSnap.data) {
+          setEscenario(escenariosSnap.data() as unknown as Escenarios);
+        }
+      } catch (countError) {
+        console.warn("No se pudo obtener el conteo de escenarios:", countError);
+      }
+    } catch (error) {
+      if (esObsoleta()) return;
+      console.error("Error cargando perfil:", error);
+      setPerfil(null);
+      setProfileError(
+        "Ocurrió un problema de conexión o permisos al cargar tu perfil."
+      );
+    } finally {
+      if (!esObsoleta()) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  const recargarPerfil = useCallback(async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      setUser(null);
+      setPerfil(null);
+      setProfileError(null);
+      setLoading(false);
+      return;
+    }
+    await cargarPerfilYConteo(currentUser);
+  }, [cargarPerfilYConteo]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setLoading(true);
+      setProfileError(null);
       setUser(currentUser);
 
       if (!currentUser) {
+        solicitudIdRef.current++;
         setPerfil(null);
+        setEscenario(null);
         setLoading(false);
         return;
       }
 
-      try {
-        // ÚNICA consulta al perfil durante esta sesión
-        const usuarioRef = doc(db, "users", currentUser.uid);
-        const usuarioSnap = await getDoc(usuarioRef);
-
-        if (usuarioSnap.exists()) {
-          console.log(usuarioSnap.data())
-          setPerfil(usuarioSnap.data() as PerfilUsuario);
-        }
-
-        // ÚNICA consulta al perfil durante esta sesión
-        const escenariosRef = collection(db, "escenarios");
-        const escenariosSnap = await getCountFromServer(escenariosRef);
-
-        if (escenariosSnap.data) {
-          console.log(escenariosSnap.data())
-          setEscenario(escenariosSnap.data() as unknown as Escenarios)
-          console.log(escenario)
-          //setPerfil(usuarioSnap.data() as PerfilUsuario);
-        }
-
-      } catch (error) {
-        console.error("Error cargando perfil:", error);
-      } finally {
-        console.log(perfil)
-        console.log(escenario?.count)
-        setLoading(false);
-      }
+      await cargarPerfilYConteo(currentUser);
     });
 
     return unsubscribe;
-  }, []);
+  }, [cargarPerfilYConteo]);
 
   return (
     <AuthContext.Provider
@@ -96,7 +158,9 @@ export function AuthProvider({ children }: Props) {
         user,
         perfil,
         loading,
+        profileError,
         escenario,
+        recargarPerfil,
       }}
     >
       {children}

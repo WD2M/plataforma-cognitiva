@@ -3,7 +3,7 @@
 //import viteLogo from './assets/vite.svg'
 import './App.css'
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login/Login";
 import Inicio from "./pages/Inicio/Inicio";
@@ -32,7 +32,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path='/registro' element={<Registro />} />
 
-        <Route path='/prueba' element={<Prueba />} />
+        <Route path='/prueba' element={<ProtectedAdmin><Prueba /></ProtectedAdmin>} />
 
 
         <Route path="/" element={<OnboardingGuard><Inicio /></OnboardingGuard>} />
@@ -46,13 +46,16 @@ function App() {
         <Route path="/resultados" element={<OnboardingGuard><Resultados /></OnboardingGuard>} />
 
         <Route path="/administracion" element={<ProtectedAdmin><Administracion /></ProtectedAdmin>} />
-        <Route path='/perfil' element={<OnboardingGuard><Perfil /></OnboardingGuard>} />
+        <Route path="/pacientes" element={<ProtectedAdmin><Perfil vista="pacientes" /></ProtectedAdmin>} />
+        <Route path='/perfil' element={<OnboardingGuard><Perfil vista="perfil" /></OnboardingGuard>} />
 
         <Route path="/administracion/nuevo-escenario" element={<ProtectedAdmin><NuevoEscenario /></ProtectedAdmin>}/>
 
         
 
         <Route path="/formularioinicial" element={<ProtectedRoute><FormularioInicial /></ProtectedRoute>} />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
 
 
 

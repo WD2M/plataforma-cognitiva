@@ -1,5 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  Activity,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  Plus,
+  PlusSquare,
+  Search,
+  User,
+  Users,
+  X,
+} from "lucide-react";
 import "./Administracion.css";
 import BrainLogo from "../../components/BrainLogo";
 import { cerrarSesion } from "../../services/authService";
@@ -40,9 +56,6 @@ function formatearFechaHora(fecha: unknown): string {
 
 function Administracion() {
   const navigate = useNavigate();
-
-  const [, setError] = useState("");
-  const [, setCargando] = useState(false);
 
   // Estados de datos reales
   const [resultados, setResultados] = useState<RegistroResultado[]>([]);
@@ -129,23 +142,14 @@ function Administracion() {
     coincideBusquedaPaciente(p, busquedaUsuario)
   );
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCerrarSesion = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
 
     try {
-      setCargando(true);
       await cerrarSesion();
       navigate("/login");
-    } catch (error: any) {
-      console.error(error);
-      if (error.code === "auth/invalid-credential") {
-        setError("Correo o contraseña incorrectos.");
-      } else {
-        setError("No fue posible cerrar sesión.");
-      }
-    } finally {
-      setCargando(false);
+    } catch (error) {
+      console.error("Error cerrando sesión:", error);
     }
   };
 
@@ -168,42 +172,44 @@ function Administracion() {
           <p className="menu-title">GENERAL</p>
 
           <Link to="/administracion" className="menu-item active">
-            <span>▦</span>
-            Dashboard
+            <LayoutDashboard size={17} strokeWidth={1.75} aria-hidden="true" />
+            <span>Dashboard</span>
           </Link>
 
           <Link to="/perfil" className="menu-item">
-            <span>◉</span>
-            Perfil y Pacientes
+            <User size={17} strokeWidth={1.75} aria-hidden="true" />
+            <span>Mi Perfil</span>
           </Link>
 
           <p className="menu-title">GESTIÓN</p>
 
           <button
             className="menu-item"
-            onClick={() => navigate("/perfil")}
+            onClick={() => navigate("/pacientes")}
           >
-            <span>♙</span>
-            Buscar Pacientes
+            <Users size={17} strokeWidth={1.75} aria-hidden="true" />
+            <span>Buscar Pacientes</span>
           </button>
 
           <button
             className="menu-item"
             onClick={() => navigate("/administracion/nuevo-escenario")}
           >
-            <span>▣</span>
-            Nuevo Escenario
+            <PlusSquare size={17} strokeWidth={1.75} aria-hidden="true" />
+            <span>Nuevo Escenario</span>
           </button>
         </nav>
 
         <div className="sidebar-bottom">
           <Link to="/" className="back-home">
-            ← Ir al inicio
+            <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>Ir al inicio</span>
           </Link>
 
-          <form onSubmit={handleLogin}>
+          <form onSubmit={handleCerrarSesion}>
             <button className="exit-button" type="submit">
-              ← Salir de la plataforma
+              <LogOut size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>Salir de la plataforma</span>
             </button>
           </form>
         </div>
@@ -221,18 +227,21 @@ function Administracion() {
             </p>
           </div>
 
-          <div
+          <button
+            type="button"
             className="admin-profile"
-            style={{ cursor: "pointer" }}
             onClick={() => navigate("/perfil")}
           >
             <div className="admin-avatar">A</div>
 
             <div>
               <strong>Administrador</strong>
-              <span>Ver mi perfil de supervisión →</span>
+              <span>
+                Ver mi perfil de supervisión{" "}
+                <ArrowRight size={12} strokeWidth={1.75} aria-hidden="true" />
+              </span>
             </div>
-          </div>
+          </button>
         </header>
 
         {/* CONTENT */}
@@ -240,45 +249,59 @@ function Administracion() {
           {/* STATS */}
           <section className="admin-stats">
             <div className="stat-card">
-              <div className="stat-icon users-icon">♙</div>
+              <div className="stat-icon users-icon">
+                <Users size={21} strokeWidth={1.75} aria-hidden="true" />
+              </div>
 
               <div>
                 <span>Usuarios registrados</span>
-                <strong>{cargandoDatos ? "..." : pacientes.length}</strong>
+                <strong className="tabular-nums">
+                  {cargandoDatos ? "..." : pacientes.length}
+                </strong>
                 <small>Total en sistema</small>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon scenarios-icon">▣</div>
+              <div className="stat-icon scenarios-icon">
+                <Layers size={21} strokeWidth={1.75} aria-hidden="true" />
+              </div>
 
               <div>
                 <span>Escenarios activos</span>
-                <strong>
+                <strong className="tabular-nums">
                   {cargandoDatos
                     ? "..."
                     : escenarios.filter((e) => e.estado === "Activo").length}
                 </strong>
-                <small>{escenarios.length} creados</small>
+                <small className="tabular-nums">{escenarios.length} creados</small>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon results-icon">◉</div>
+              <div className="stat-icon results-icon">
+                <Activity size={21} strokeWidth={1.75} aria-hidden="true" />
+              </div>
 
               <div>
                 <span>Evaluaciones realizadas</span>
-                <strong>{cargandoDatos ? "..." : resultados.length}</strong>
+                <strong className="tabular-nums">
+                  {cargandoDatos ? "..." : resultados.length}
+                </strong>
                 <small>Historial total</small>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon activity-icon">◷</div>
+              <div className="stat-icon activity-icon">
+                <Clock size={21} strokeWidth={1.75} aria-hidden="true" />
+              </div>
 
               <div>
                 <span>Actividad hoy</span>
-                <strong>{cargandoDatos ? "..." : evaluacionesHoy}</strong>
+                <strong className="tabular-nums">
+                  {cargandoDatos ? "..." : evaluacionesHoy}
+                </strong>
                 <small>Evaluaciones hoy</small>
               </div>
             </div>
@@ -295,52 +318,29 @@ function Administracion() {
               <button
                 onClick={() => navigate("/administracion/nuevo-escenario")}
               >
-                <span>+</span>
-                Nuevo escenario
+                <Plus size={16} strokeWidth={2} aria-hidden="true" />
+                <span>Nuevo escenario</span>
               </button>
 
-              <button onClick={() => navigate("/perfil")}>
-                <span>♙</span>
-                Perfil de Supervisión
+              <button onClick={() => navigate("/pacientes")}>
+                <Users size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Monitoreo de Pacientes</span>
               </button>
             </div>
           </section>
 
           {/* DETALLE DEL PACIENTE SELECCIONADO (SI HAY UNO ACTIVO) */}
           {pacienteSeleccionado && (
-            <section
-              className="admin-panel"
-              style={{
-                marginTop: "22px",
-                border: "2px solid #5969d9",
-                padding: "22px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "flex-start",
-                  marginBottom: "18px",
-                  flexWrap: "wrap",
-                  gap: "12px",
-                }}
-              >
+            <section className="admin-panel admin-detail-panel">
+              <div className="admin-detail-header">
                 <div>
-                  <span
-                    style={{
-                      fontSize: "10px",
-                      fontWeight: 700,
-                      color: "#5969d9",
-                      letterSpacing: "1px",
-                    }}
-                  >
+                  <span className="admin-detail-eyebrow">
                     EXPEDIENTE CLÍNICO DEL PACIENTE
                   </span>
-                  <h2 style={{ margin: "4px 0", fontSize: "19px", color: "#25283b" }}>
+                  <h2 className="admin-detail-title">
                     {pacienteSeleccionado.nombreCompleto}
                   </h2>
-                  <p style={{ margin: 0, fontSize: "12px", color: "#75798b" }}>
+                  <p className="admin-detail-meta">
                     Documento:{" "}
                     <strong>{pacienteSeleccionado.documento}</strong> · Correo:{" "}
                     {pacienteSeleccionado.email} · Edad:{" "}
@@ -353,123 +353,55 @@ function Administracion() {
                 </div>
 
                 <button
+                  type="button"
+                  className="admin-detail-close"
                   onClick={() => setPacienteSeleccionado(null)}
-                  style={{
-                    border: "1px solid #d5d7e5",
-                    background: "#f5f6fa",
-                    padding: "7px 13px",
-                    borderRadius: "8px",
-                    cursor: "pointer",
-                    fontSize: "11px",
-                    fontWeight: 600,
-                  }}
                 >
-                  ✕ Cerrar expediente
+                  <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Cerrar expediente</span>
                 </button>
               </div>
 
               {pacienteSeleccionado.resultados.length === 0 ? (
-                <div
-                  style={{
-                    padding: "20px",
-                    background: "#f8f9fc",
-                    borderRadius: "10px",
-                    textAlign: "center",
-                    fontSize: "12px",
-                    color: "#75798b",
-                  }}
-                >
+                <div className="admin-detail-empty">
                   Este paciente aún no registra resultados en los escenarios.
                 </div>
               ) : (
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "10px",
-                  }}
-                >
+                <div className="admin-detail-list">
                   {pacienteSeleccionado.resultados.map((res, idx) => {
                     const abierto = partidaExpandidaId === res.id;
                     const d = res.datosUnity;
                     return (
-                      <div
-                        key={res.id || idx}
-                        style={{
-                          border: "1px solid #e7e8ee",
-                          borderRadius: "11px",
-                          padding: "14px 16px",
-                          background: "#fbfcfe",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            flexWrap: "wrap",
-                            gap: "10px",
-                          }}
-                        >
+                      <div key={res.id || idx} className="admin-detail-item">
+                        <div className="admin-detail-row">
                           <div>
-                            <strong
-                              style={{ fontSize: "13px", color: "#2b2e41" }}
-                            >
+                            <strong className="admin-detail-item-title">
                               {res.escenarioTitulo} ({res.categoria})
                             </strong>
-                            <span
-                              style={{
-                                display: "block",
-                                fontSize: "11px",
-                                color: "#8b8fa2",
-                                marginTop: "2px",
-                              }}
-                            >
+                            <span className="admin-detail-item-date">
                               Fecha: {formatearFechaHora(res.creadoEn)}
                             </span>
                           </div>
 
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "14px",
-                            }}
-                          >
-                            <div style={{ textAlign: "right" }}>
-                              <strong
-                                style={{ fontSize: "15px", color: "#5969d9" }}
-                              >
+                          <div className="admin-detail-item-right">
+                            <div className="admin-detail-score-box">
+                              <strong className="admin-detail-score tabular-nums">
                                 {res.puntuacion}%
                               </strong>
-                              <small
-                                style={{
-                                  display: "block",
-                                  fontSize: "10px",
-                                  color: "#75798b",
-                                }}
-                              >
+                              <small className="admin-detail-counts tabular-nums">
                                 {res.aciertosTotales} aciertos /{" "}
                                 {res.fallosTotales} fallos
                               </small>
                             </div>
 
                             <button
+                              type="button"
+                              className="admin-detail-toggle"
                               onClick={() =>
                                 setPartidaExpandidaId(
                                   abierto ? null : res.id || String(idx)
                                 )
                               }
-                              style={{
-                                border: "none",
-                                background: "#eef0ff",
-                                color: "#5969d9",
-                                padding: "6px 11px",
-                                borderRadius: "7px",
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                cursor: "pointer",
-                              }}
                             >
                               {abierto ? "Ocultar niveles" : "Detalle por nivel"}
                             </button>
@@ -477,105 +409,31 @@ function Administracion() {
                         </div>
 
                         {abierto && d && (
-                          <div
-                            style={{
-                              marginTop: "12px",
-                              paddingTop: "12px",
-                              borderTop: "1px dashed #dfe1ec",
-                              display: "grid",
-                              gridTemplateColumns:
-                                "repeat(auto-fit, minmax(150px, 1fr))",
-                              gap: "10px",
-                            }}
-                          >
-                            <div
-                              style={{
-                                background: "white",
-                                padding: "10px",
-                                borderRadius: "8px",
-                                border: "1px solid #ececf2",
-                              }}
-                            >
-                              <span
-                                style={{
-                                  fontSize: "10px",
-                                  color: "#5969d9",
-                                  fontWeight: 700,
-                                  display: "block",
-                                }}
-                              >
-                                TUTORIAL
-                              </span>
-                              <strong style={{ fontSize: "12px" }}>
+                          <div className="admin-detail-levels">
+                            <div className="admin-detail-level-card">
+                              <span>TUTORIAL</span>
+                              <strong className="tabular-nums">
                                 {d.aciertosNivelTutorial || 0} aciertos /{" "}
                                 {d.fallosNivelTutorial || 0} fallos
                               </strong>
                             </div>
-                            <div
-                              style={{
-                                background: "white",
-                                padding: "10px",
-                                borderRadius: "8px",
-                                border: "1px solid #ececf2",
-                              }}
-                            >
-                              <span
-                                style={{
-                                  fontSize: "10px",
-                                  color: "#5969d9",
-                                  fontWeight: 700,
-                                  display: "block",
-                                }}
-                              >
-                                NIVEL 1
-                              </span>
-                              <strong style={{ fontSize: "12px" }}>
+                            <div className="admin-detail-level-card">
+                              <span>NIVEL 1</span>
+                              <strong className="tabular-nums">
                                 {d.aciertosNivel1 || 0} aciertos /{" "}
                                 {d.fallosNivel1 || 0} fallos
                               </strong>
                             </div>
-                            <div
-                              style={{
-                                background: "white",
-                                padding: "10px",
-                                borderRadius: "8px",
-                                border: "1px solid #ececf2",
-                              }}
-                            >
-                              <span
-                                style={{
-                                  fontSize: "10px",
-                                  color: "#5969d9",
-                                  fontWeight: 700,
-                                  display: "block",
-                                }}
-                              >
-                                NIVEL 2
-                              </span>
-                              <strong style={{ fontSize: "12px" }}>
+                            <div className="admin-detail-level-card">
+                              <span>NIVEL 2</span>
+                              <strong className="tabular-nums">
                                 {d.aciertosNivel2 || 0} aciertos /{" "}
                                 {d.fallosNivel2 || 0} fallos
                               </strong>
                             </div>
-                            <div
-                              style={{
-                                background: "white",
-                                padding: "10px",
-                                borderRadius: "8px",
-                                border: "1px solid #ececf2",
-                              }}
-                            >
-                              <span
-                                style={{
-                                  fontSize: "10px",
-                                  color: "#5969d9",
-                                  fontWeight: 700,
-                                  display: "block",
-                                }}
-                              >
-                                NIVEL 3
-                              </span>
-                              <strong style={{ fontSize: "12px" }}>
+                            <div className="admin-detail-level-card">
+                              <span>NIVEL 3</span>
+                              <strong className="tabular-nums">
                                 {d.aciertosNivel3 || 0} aciertos /{" "}
                                 {d.fallosNivel3 || 0} fallos
                               </strong>
@@ -600,47 +458,40 @@ function Administracion() {
                   <p>Busca por nombre o número de documento</p>
                 </div>
 
-                <Link to="/perfil" className="view-all">
-                  Buscador avanzado →
+                <Link to="/pacientes" className="view-all">
+                  Buscador avanzado{" "}
+                  <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
 
-              <div style={{ padding: "12px 20px 8px" }}>
-                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                  <input
-                    type="text"
-                    placeholder="🔍 Buscar por nombre, apellido o documento..."
-                    value={busquedaUsuario}
-                    onChange={(e) => setBusquedaUsuario(e.target.value)}
-                    style={{
-                      flex: 1,
-                      padding: "9px 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #dcdce8",
-                      fontSize: "12px",
-                      outline: "none",
-                    }}
-                  />
+              <div className="admin-inline-search-wrap">
+                <div className="admin-inline-search-row">
+                  <div className="admin-inline-search-box">
+                    <Search
+                      size={15}
+                      strokeWidth={1.75}
+                      className="admin-inline-search-icon"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Buscar por nombre, apellido o documento..."
+                      value={busquedaUsuario}
+                      onChange={(e) => setBusquedaUsuario(e.target.value)}
+                    />
+                  </div>
                   {busquedaUsuario && (
                     <button
                       type="button"
+                      className="admin-inline-clear-btn"
                       onClick={() => setBusquedaUsuario("")}
-                      style={{
-                        border: "1px solid #dcdce8",
-                        background: "#f0f1f7",
-                        padding: "8px 12px",
-                        borderRadius: "8px",
-                        fontSize: "11px",
-                        cursor: "pointer",
-                        fontWeight: 600,
-                      }}
                     >
                       Limpiar
                     </button>
                   )}
                 </div>
                 {busquedaUsuario.trim() && (
-                  <small style={{ display: "block", marginTop: "5px", color: "#6366f1", fontSize: "11px" }}>
+                  <small className="admin-inline-search-count tabular-nums">
                     Mostrando {pacientesFiltrados.length} de {pacientes.length} paciente(s)
                   </small>
                 )}
@@ -649,9 +500,8 @@ function Administracion() {
               <div className="users-list">
                 {pacientesFiltrados.map((usuario) => (
                   <div
-                    className="user-row"
+                    className="user-row admin-user-row-clickable"
                     key={usuario.uid}
-                    style={{ cursor: "pointer" }}
                     onClick={() => {
                       setPacienteSeleccionado(usuario);
                       setPartidaExpandidaId(null);
@@ -670,7 +520,7 @@ function Administracion() {
                     </div>
 
                     <div className="user-role">
-                      <span className="role-badge">
+                      <span className="role-badge tabular-nums">
                         {usuario.totalPartidas} partidas (
                         {usuario.promedioDesempeno}%)
                       </span>
@@ -696,7 +546,8 @@ function Administracion() {
                   className="view-all"
                   onClick={() => navigate("/administracion/nuevo-escenario")}
                 >
-                  + Agregar
+                  <Plus size={14} strokeWidth={2} aria-hidden="true" />
+                  <span>Agregar</span>
                 </button>
               </div>
 
@@ -714,7 +565,9 @@ function Administracion() {
                     </div>
 
                     <div className="scenario-participants">
-                      <strong>{escenario.participantes}</strong>
+                      <strong className="tabular-nums">
+                        {escenario.participantes}
+                      </strong>
 
                       <span>evaluaciones</span>
                     </div>
@@ -736,8 +589,8 @@ function Administracion() {
                 <p>Evaluaciones y resultados registrados en la plataforma</p>
               </div>
 
-              <Link to="/perfil" className="view-all">
-                Ver todos en Perfil Supervisor
+              <Link to="/pacientes" className="view-all">
+                Ver todos en Monitoreo de Pacientes
               </Link>
             </div>
 
@@ -751,23 +604,9 @@ function Administracion() {
               </div>
 
               {cargandoDatos ? (
-                <div
-                  style={{
-                    padding: "20px",
-                    textAlign: "center",
-                    color: "#77778a",
-                  }}
-                >
-                  Cargando actividad...
-                </div>
+                <div className="admin-table-empty">Cargando actividad...</div>
               ) : resultados.length === 0 ? (
-                <div
-                  style={{
-                    padding: "20px",
-                    textAlign: "center",
-                    color: "#77778a",
-                  }}
-                >
+                <div className="admin-table-empty">
                   No se han registrado evaluaciones todavía.
                 </div>
               ) : (
@@ -776,27 +615,21 @@ function Administracion() {
                   return (
                     <div className="table-row" key={r.id}>
                       <span>
-                        <strong style={{ color: "#222" }}>
+                        <strong className="admin-table-patient">
                           {pac?.nombreCompleto ||
                             r.usuarioNombre ||
                             "Participante"}
                         </strong>
-                        <small
-                          style={{
-                            display: "block",
-                            color: "#888",
-                            fontSize: "10px",
-                          }}
-                        >
+                        <small className="admin-table-doc">
                           Doc: {pac?.documento || "S/R"}
                         </small>
                       </span>
 
                       <span>
-                        <strong style={{ color: "#6366f1" }}>
+                        <strong className="admin-table-score tabular-nums">
                           {r.puntuacion}%
                         </strong>{" "}
-                        <small style={{ color: "#777" }}>
+                        <small className="admin-table-counts tabular-nums">
                           ({r.aciertosTotales ?? 0} aciertos /{" "}
                           {r.fallosTotales ?? 0} fallos)
                         </small>
@@ -804,26 +637,20 @@ function Administracion() {
 
                       <span>{r.escenarioTitulo || r.escenarioId}</span>
 
-                      <span>{formatearFechaHora(r.creadoEn)}</span>
+                      <span className="tabular-nums">
+                        {formatearFechaHora(r.creadoEn)}
+                      </span>
 
                       <span>
                         <button
+                          type="button"
+                          className="admin-table-action-btn"
                           onClick={() => {
                             if (pac) {
                               setPacienteSeleccionado(pac);
                               setPartidaExpandidaId(r.id || null);
                               window.scrollTo({ top: 150, behavior: "smooth" });
                             }
-                          }}
-                          style={{
-                            border: "none",
-                            background: "#eef0ff",
-                            color: "#5969d9",
-                            padding: "5px 9px",
-                            borderRadius: "6px",
-                            fontSize: "10px",
-                            fontWeight: 600,
-                            cursor: "pointer",
                           }}
                         >
                           Ver detalle
@@ -839,7 +666,9 @@ function Administracion() {
           {/* SYSTEM INFORMATION */}
           <section className="system-card">
             <div className="system-info">
-              <div className="system-icon">✓</div>
+              <div className="system-icon">
+                <CheckCircle2 size={22} strokeWidth={1.75} aria-hidden="true" />
+              </div>
 
               <div>
                 <h3>Sistema operativo</h3>

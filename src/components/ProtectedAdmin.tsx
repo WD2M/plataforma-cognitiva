@@ -2,25 +2,36 @@ import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
 
 import { useAuth } from "../context/AuthContext";
+import LoadingScreen from "./LoadingScreen";
 
 interface Props {
   children: ReactNode;
 }
 
 function ProtectedAdmin({ children }: Props) {
-
-  const { user, perfil, loading } = useAuth();
-
+  const { user, perfil, loading, profileError, recargarPerfil } = useAuth();
 
   if (loading) {
-    return <div>Cargando...</div>;
+    return <LoadingScreen mensaje="Verificando permisos de administrador..." />;
   }
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (perfil?.rol !== "administrador") {
+  if (!perfil) {
+    return (
+      <LoadingScreen
+        error={
+          profileError ||
+          "No fue posible verificar tu perfil de administrador."
+        }
+        onRetry={recargarPerfil}
+      />
+    );
+  }
+
+  if (perfil.rol?.toLowerCase() !== "administrador") {
     return <Navigate to="/" replace />;
   }
 

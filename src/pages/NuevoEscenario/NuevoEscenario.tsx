@@ -10,6 +10,15 @@ import { db } from "../../firebase/config";
 
 import "./NuevoEscenario.css";
 
+function esUrlHttpsValida(valor: string): boolean {
+  try {
+    const parsed = new URL(valor.trim());
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function NuevoEscenario() {
   const navigate = useNavigate();
 
@@ -46,8 +55,18 @@ function NuevoEscenario() {
       return;
     }
 
+    if (!esUrlHttpsValida(webglUrl)) {
+      setError("La URL del escenario WebGL debe comenzar estrictamente con https://.");
+      return;
+    }
+
     if (!imagenUrl.trim()) {
       setError("La URL de la imagen es obligatoria.");
+      return;
+    }
+
+    if (!esUrlHttpsValida(imagenUrl)) {
+      setError("La URL de la imagen debe comenzar estrictamente con https://.");
       return;
     }
 
@@ -63,7 +82,7 @@ function NuevoEscenario() {
         webglUrl: webglUrl.trim(),
         activo,
         creadoEn: serverTimestamp(),
-        imagenUrl: imagenUrl.trim(),
+        imgUrl: imagenUrl.trim(),
       });
 
       alert("Escenario creado correctamente.");

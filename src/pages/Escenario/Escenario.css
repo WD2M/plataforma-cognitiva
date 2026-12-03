@@ -145,19 +145,15 @@
 ========================= */
 
 .escenario-header {
-  background: white;
-
-  border: 1px solid #e8e9f0;
-  border-radius: 22px;
-
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
   padding: 42px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   overflow: hidden;
-
   position: relative;
 }
 
@@ -167,14 +163,11 @@
 
 .categoria-badge {
   display: inline-block;
-
-  padding: 7px 13px;
-
-  border-radius: 20px;
-
-  background: #eef0ff;
-  color: #5969d9;
-
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-border);
+  color: var(--brand-primary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -182,17 +175,14 @@
 .escenario-header h1 {
   font-size: 38px;
   margin: 15px 0 12px;
-
-  color: #25283b;
+  color: var(--ink-primary);
 }
 
 .escenario-header p {
   max-width: 680px;
-
-  color: #777c91;
+  color: var(--ink-secondary);
   font-size: 16px;
   line-height: 1.7;
-
   margin: 0;
 }
 
@@ -259,12 +249,10 @@
 
 .instrucciones-section {
   margin-top: 30px;
-
-  background: white;
-
-  border: 1px solid #e8e9f0;
-  border-radius: 20px;
-
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
   padding: 32px;
 }
 
@@ -272,38 +260,50 @@
   display: flex;
   align-items: center;
   gap: 14px;
-
   margin-bottom: 25px;
 }
 
 .title-icon {
   width: 40px;
   height: 40px;
-
-  border-radius: 10px;
-
-  background: #eef0ff;
-  color: #5969d9;
-
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-
   font-weight: bold;
 }
 
 .section-title h2 {
   margin: 0;
-
   font-size: 21px;
-  color: #292c40;
+  color: var(--ink-primary);
 }
 
 .section-title p {
   margin: 4px 0 0;
-
-  color: #969aaa;
+  color: var(--ink-muted);
   font-size: 13px;
+}
+
+.escenario-webgl-error {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--status-danger-ink);
+}
+
+.escenario-webgl-loading {
+  padding: 12px;
+  text-align: center;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.escenario-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .instrucciones-list {

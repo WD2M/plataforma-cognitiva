@@ -1,4 +1,12 @@
 import { useParams, Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Gauge,
+  Info,
+} from "lucide-react";
 import "./Escenario.css";
 import BrainLogo from "../../components/BrainLogo";
 import Navbar from "../../components/Navbar/Navbar";
@@ -7,14 +15,31 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import {
   guardarOActualizarResultadoSesion,
-  type DatosUnityEscenario,
+  sanitizarDatosUnity,
 } from "../../services/resultadosService";
+import { obtenerEscenarioPorId } from "../../services/escenariosService";
 
+interface EscenarioDetalle {
+  id: string;
+  titulo: string;
+  categoria: string;
+  descripcion: string;
+  dificultad: string;
+  duracion: string;
+  instrucciones: string[];
+  webglUrl: string;
+}
 
+const INSTRUCCIONES_POR_DEFECTO = [
+  "Observa cuidadosamente los elementos que aparecen en pantalla.",
+  "Sigue las indicaciones de la actividad interactiva.",
+  "Responde con atención según tu criterio.",
+  "Al finalizar podrás consultar tu desempeño.",
+];
 
-
-const escenarios = {
-  1: {
+const escenariosFallback: Record<string, EscenarioDetalle> = {
+  "1": {
+    id: "1",
     titulo: "Memoria visual",
     categoria: "Memoria",
     descripcion:
@@ -27,11 +52,10 @@ const escenarios = {
       "Responde según lo que recuerdes.",
       "Al finalizar podrás consultar tu desempeño.",
     ],
-    // Cambia esta URL por la URL real de tu WebGL
-    webglUrl: "https://wd2m.github.io/PruebaWebGL/",
+    webglUrl: "https://wd2m.github.io/PruebaWebGL/JuegoCarro/",
   },
-
-  2: {
+  "2": {
+    id: "2",
     titulo: "Atención selectiva",
     categoria: "Atención",
     descripcion:
@@ -46,8 +70,8 @@ const escenarios = {
     ],
     webglUrl: "https://wd2m.github.io/Landing_me/",
   },
-
-  3: {
+  "3": {
+    id: "3",
     titulo: "Secuencia lógica",
     categoria: "Funciones ejecutivas",
     descripcion:
@@ -64,22 +88,123 @@ const escenarios = {
   },
 };
 
+function obtenerOrigenHttps(url: string): string | null {
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== "https:") return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
 
 function Escenario() {
   const { id } = useParams();
-  const { user, perfil } = useAuth();
+  const { user, perfil, loading: authLoading } = useAuth();
 
-  const escenario =
-    escenarios[id as unknown as keyof typeof escenarios] ?? escenarios[1];
-
+  const [escenario, setEscenario] = useState<EscenarioDetalle | null>(null);
+  const [cargandoEscenario, setCargandoEscenario] = useState(true);
+  const [errorEscenario, setErrorEscenario] = useState("");
+  const [iframeCargando, setIframeCargando] = useState(true);
   const [estado, setEstado] = useState("Esperando inicio de la actividad...");
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const guardando = useRef(false);
   const sesionDocIdRef = useRef<string | null>(null);
   const ultimoHashPartida = useRef<string>("");
   const maxJugadasSesionRef = useRef<number>(0);
 
   useEffect(() => {
+    if (authLoading) return;
+
+    let activo = true;
+
+    async function cargarEscenario() {
+      setCargandoEscenario(true);
+      setErrorEscenario("");
+      setIframeCargando(true);
+
+      const escenarioKey = id || "1";
+
+      try {
+        const remoto = id ? await obtenerEscenarioPorId(id) : null;
+        if (!activo) return;
+
+        if (remoto) {
+          setEscenario({
+            id: remoto.id,
+            titulo: remoto.titulo,
+            categoria: remoto.categoria,
+            descripcion: remoto.descripcion,
+            dificultad: remoto.dificultad,
+            duracion: remoto.duracion,
+            instrucciones:
+              remoto.instrucciones && remoto.instrucciones.length > 0
+                ? remoto.instrucciones
+                : INSTRUCCIONES_POR_DEFECTO,
+            webglUrl: remoto.webglUrl,
+          });
+        } else {
+          const fallback =
+            escenariosFallback[escenarioKey] ?? escenariosFallback["1"];
+          setEscenario(fallback);
+        }
+      } catch (err) {
+        console.error("Error cargando escenario desde Firestore:", err);
+        if (!activo) return;
+        const fallback = escenariosFallback[escenarioKey];
+        if (fallback) {
+          setEscenario(fallback);
+        } else {
+          setErrorEscenario(
+            "No fue posible cargar la información del escenario. Intenta nuevamente."
+          );
+        }
+      } finally {
+        if (activo) {
+          setCargandoEscenario(false);
+        }
+      }
+    }
+
+    cargarEscenario();
+
+    return () => {
+      activo = false;
+    };
+  }, [id, authLoading]);
+
+  const webglOrigin = escenario ? obtenerOrigenHttps(escenario.webglUrl) : null;
+  const webglUrlValida = Boolean(webglOrigin);
+
+  useEffect(() => {
+    if (!escenario || !webglOrigin) {
+      return;
+    }
+
     function recibirResultados(event: MessageEvent) {
+      const origenesPermitidos = new Set([
+        webglOrigin,
+        window.location.origin,
+      ]);
+
+      if (!origenesPermitidos.has(event.origin)) {
+        console.warn(
+          "Mensaje postMessage rechazado por origen no autorizado:",
+          event.origin
+        );
+        return;
+      }
+
+      if (
+        !iframeRef.current?.contentWindow ||
+        event.source !== iframeRef.current.contentWindow
+      ) {
+        console.warn(
+          "Mensaje postMessage rechazado: el remitente no coincide con el iframe activo."
+        );
+        return;
+      }
+
       if (!event.data || event.data.tipo !== "RESULTADOS_ESCENARIO") {
         return;
       }
@@ -90,18 +215,14 @@ function Escenario() {
       }
 
       try {
-        const resultado: DatosUnityEscenario =
+        const crudo: unknown =
           typeof event.data.datos === "string"
             ? JSON.parse(event.data.datos)
             : event.data.datos;
 
-        // 1. Validar formato numérico básico
-        if (
-          !resultado ||
-          !Number.isFinite(resultado.fallosNivel1) ||
-          !Number.isFinite(resultado.fallosNivel2) ||
-          !Number.isFinite(resultado.fallosNivel3)
-        ) {
+        // 1. Validar y sanitizar formato numérico y límites lógicos
+        const resultado = sanitizarDatosUnity(crudo);
+        if (!resultado) {
           return;
         }
 
@@ -162,9 +283,9 @@ function Escenario() {
           user.uid,
           nombreUsuario,
           user.email || "",
-          id || "1",
-          escenario.titulo,
-          escenario.categoria,
+          escenario!.id,
+          escenario!.titulo,
+          escenario!.categoria,
           resultado
         )
           .then((docId) => {
@@ -191,7 +312,39 @@ function Escenario() {
     return () => {
       window.removeEventListener("message", recibirResultados);
     };
-  }, [user, perfil, id, escenario]);
+  }, [user, perfil, escenario, webglOrigin]);
+
+  if (cargandoEscenario) {
+    return (
+      <div className="escenario-page">
+        <Navbar subtitle="Plataforma Cognitiva Increase" />
+        <main className="escenario-container">
+          <div style={{ padding: "64px 20px", textAlign: "center", color: "#64748b" }}>
+            Cargando escenario interactivo...
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (errorEscenario || !escenario) {
+    return (
+      <div className="escenario-page">
+        <Navbar subtitle="Plataforma Cognitiva Increase" />
+        <main className="escenario-container">
+          <div style={{ padding: "64px 20px", textAlign: "center" }}>
+            <p style={{ color: "#b91c1c", marginBottom: "16px" }}>
+              {errorEscenario || "Escenario no disponible."}
+            </p>
+            <Link to="/catalogo" className="btn-secondary">
+              ← Volver a escenarios
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="escenario-page">
 
@@ -226,7 +379,9 @@ function Escenario() {
             <div className="escenario-metadata">
 
               <div>
-                <span>◈</span>
+                <span>
+                  <Gauge size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
                 <div>
                   <small>Dificultad</small>
                   <strong>{escenario.dificultad}</strong>
@@ -234,10 +389,12 @@ function Escenario() {
               </div>
 
               <div>
-                <span>◷</span>
+                <span>
+                  <Clock size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
                 <div>
                   <small>Duración</small>
-                  <strong>{escenario.duracion}</strong>
+                  <strong className="tabular-nums">{escenario.duracion}</strong>
                 </div>
               </div>
 
@@ -255,7 +412,9 @@ function Escenario() {
         <section className="instrucciones-section">
 
           <div className="section-title">
-            <span className="title-icon">i</span>
+            <span className="title-icon">
+              <Info size={18} strokeWidth={1.75} aria-hidden="true" />
+            </span>
 
             <div>
               <h2>Instrucciones</h2>
@@ -268,7 +427,7 @@ function Escenario() {
             {escenario.instrucciones.map((instruccion, index) => (
               <div className="instruccion" key={index}>
 
-                <span className="instruction-number">
+                <span className="instruction-number tabular-nums">
                   {index + 1}
                 </span>
 
@@ -298,15 +457,27 @@ function Escenario() {
           </div>
 
           <div className="webgl-container">
-
-            <iframe
-              //src={escenario.webglUrl}
-              src="https://wd2m.github.io/PruebaWebGL/JuegoCarro/"
-              title={escenario.titulo}
-              className="webgl-frame"
-              allowFullScreen
-            />
-            
+            {!webglUrlValida ? (
+              <div className="escenario-webgl-error">
+                La URL del escenario WebGL no es válida o no utiliza protocolo HTTPS seguro.
+              </div>
+            ) : (
+              <>
+                {iframeCargando && (
+                  <p role="status" className="escenario-webgl-loading">
+                    Cargando entorno interactivo Unity WebGL...
+                  </p>
+                )}
+                <iframe
+                  ref={iframeRef}
+                  src={escenario.webglUrl}
+                  title={escenario.titulo}
+                  className="webgl-frame"
+                  onLoad={() => setIframeCargando(false)}
+                  allowFullScreen
+                />
+              </>
+            )}
           </div>
           <p role="status">{estado}</p>
 
@@ -321,7 +492,7 @@ function Escenario() {
         <section className="resultado-info">
 
           <div className="resultado-icon">
-            ✓
+            <CheckCircle2 size={20} strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div>
@@ -342,14 +513,16 @@ function Escenario() {
             to="/catalogo"
             className="btn-secondary"
           >
-            ← Volver a escenarios
+            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Volver a escenarios</span>
           </Link>
 
           <Link
             to="/resultados"
             className="btn-primary"
           >
-            Ver mis resultados →
+            <span>Ver mis resultados</span>
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </Link>
 
         </div>

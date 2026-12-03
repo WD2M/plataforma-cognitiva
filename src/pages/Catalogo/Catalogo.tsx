@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import ScenarioCard from "../../components/ScenarioCard/ScenarioCard";
+import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebase/config";
 import {
   collection,
@@ -29,14 +30,21 @@ const defaultImages: Record<string, string> = {
 };
 
 function Catalogo() {
+  const { user, loading: authLoading } = useAuth();
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (authLoading) return;
+
     let cancelado = false;
 
     async function cargarEscenarios() {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         setError("");
@@ -69,6 +77,8 @@ function Catalogo() {
                 "Explora esta actividad interactiva.",
               category: categoria,
               image:
+                data.imgUrl ??
+                data.imagenUrl ??
                 data.image ??
                 data.imagen ??
                 defaultImages[claveCategoria] ??
@@ -101,7 +111,7 @@ function Catalogo() {
     return () => {
       cancelado = true;
     };
-  }, []);
+  }, [authLoading, user]);
 
   return (
     <div className="home-page">
@@ -123,7 +133,7 @@ function Catalogo() {
           </div>
 
           {!loading && !error && (
-            <span className="catalogo-count">
+            <span className="catalogo-count tabular-nums">
               {scenarios.length}{" "}
               {scenarios.length === 1
                 ? "escenario disponible"
