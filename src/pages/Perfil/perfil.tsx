@@ -35,7 +35,7 @@ function formatearFecha(fecha: unknown): string {
 }
 
 function Perfil() {
-  const { user, perfil } = useAuth();
+  const { user, perfil, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
@@ -72,10 +72,12 @@ function Perfil() {
   }, [perfil]);
 
   useEffect(() => {
+    if (authLoading) return;
+
     let activo = true;
 
     async function cargar() {
-      if (!user) {
+      if (!user || !perfil) {
         setCargandoResultados(false);
         setCargandoPacientes(false);
         return;
@@ -123,7 +125,7 @@ function Perfil() {
     return () => {
       activo = false;
     };
-  }, [user, esAdmin]);
+  }, [authLoading, user, perfil, esAdmin]);
 
   const handleGuardarDatosPersonales = async () => {
     if (!user) return;

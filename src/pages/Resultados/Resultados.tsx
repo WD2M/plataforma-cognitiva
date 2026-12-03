@@ -27,16 +27,18 @@ function formatearFecha(fecha: unknown): string {
 }
 
 function Resultados() {
-  const { user, perfil } = useAuth();
+  const { user, perfil, loading: authLoading } = useAuth();
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
   const [resultados, setResultados] = useState<RegistroResultado[]>([]);
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
+    if (authLoading) return;
+
     let activo = true;
 
     async function cargar() {
-      if (!user) {
+      if (!user || !perfil) {
         setCargando(false);
         return;
       }
@@ -62,7 +64,7 @@ function Resultados() {
     return () => {
       activo = false;
     };
-  }, [user, esAdmin]);
+  }, [authLoading, user, perfil, esAdmin]);
 
   const total = resultados.length;
   const promedio =

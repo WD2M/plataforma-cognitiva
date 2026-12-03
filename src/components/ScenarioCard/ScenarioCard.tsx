@@ -21,7 +21,7 @@ function ScenarioCard({ scenario }: ScenarioCardProps) {
         <img
           src={scenario.image}
           alt={scenario.title}
-          
+          loading="lazy"
         />
 
         <span className="scenario-category">
@@ -37,10 +37,12 @@ function ScenarioCard({ scenario }: ScenarioCardProps) {
           {scenario.description}
         </p>
 
-        <Link to="/escenario/1"
-              className="scenario-button">
-            Iniciar escenario
-          </Link>
+        <Link
+          to={scenario.url || `/escenario/${scenario.id}`}
+          className="scenario-button"
+        >
+          Iniciar escenario
+        </Link>
         {/*<a
           href={scenario.url}
           target="_blank"

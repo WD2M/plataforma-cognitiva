@@ -41,9 +41,6 @@ function formatearFechaHora(fecha: unknown): string {
 function Administracion() {
   const navigate = useNavigate();
 
-  const [, setError] = useState("");
-  const [, setCargando] = useState(false);
-
   // Estados de datos reales
   const [resultados, setResultados] = useState<RegistroResultado[]>([]);
   const [pacientes, setPacientes] = useState<PacienteMonitoreo[]>([]);
@@ -129,23 +126,14 @@ function Administracion() {
     coincideBusquedaPaciente(p, busquedaUsuario)
   );
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCerrarSesion = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
 
     try {
-      setCargando(true);
       await cerrarSesion();
       navigate("/login");
-    } catch (error: any) {
-      console.error(error);
-      if (error.code === "auth/invalid-credential") {
-        setError("Correo o contraseña incorrectos.");
-      } else {
-        setError("No fue posible cerrar sesión.");
-      }
-    } finally {
-      setCargando(false);
+    } catch (error) {
+      console.error("Error cerrando sesión:", error);
     }
   };
 
@@ -201,7 +189,7 @@ function Administracion() {
             ← Ir al inicio
           </Link>
 
-          <form onSubmit={handleLogin}>
+          <form onSubmit={handleCerrarSesion}>
             <button className="exit-button" type="submit">
               ← Salir de la plataforma
             </button>

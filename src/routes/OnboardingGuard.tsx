@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import LoadingScreen from "../components/LoadingScreen";
 
 interface Props {
   children: ReactNode;
 }
 
 export default function OnboardingGuard({ children }: Props) {
-  const { user, perfil, loading } = useAuth();
+  const { user, perfil, loading, profileError, recargarPerfil } = useAuth();
 
   if (loading) {
-    return <p>Cargando tu perfil...</p>;
+    return <LoadingScreen mensaje="Cargando tu perfil..." />;
   }
 
   if (!user) {
@@ -18,7 +19,15 @@ export default function OnboardingGuard({ children }: Props) {
   }
 
   if (!perfil) {
-    return <p>No se pudo cargar tu perfil.</p>;
+    return (
+      <LoadingScreen
+        error={
+          profileError ||
+          "No fue posible obtener la información de tu perfil en este momento."
+        }
+        onRetry={recargarPerfil}
+      />
+    );
   }
 
   // El administrador no requiere diligenciar el formulario inicial de participante

@@ -7,7 +7,7 @@ import Navbar from "../../components/Navbar/Navbar";
 
 function Inicio() {
 
-  const { perfil, escenario } = useAuth();
+  const { perfil, escenario, loading } = useAuth();
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
   
   return (
@@ -121,7 +121,7 @@ function Inicio() {
               <span>Escenarios</span>
 
               <strong>
-                {escenario? `${escenario.count}` : "Cargando..."}
+                {escenario ? `${escenario.count}` : loading ? "Cargando..." : "0"}
               </strong>
 
             </div>

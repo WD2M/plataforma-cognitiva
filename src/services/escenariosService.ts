@@ -2,6 +2,7 @@
 import {
   addDoc,
   collection,
+  getDoc,
   getDocs,
   query,
   where,
@@ -23,6 +24,7 @@ export interface Escenario {
   webglUrl: string;
   imgUrl: string;
   activo: boolean;
+  instrucciones?: string[];
   creadoEn?: unknown;
 }
 
@@ -44,6 +46,38 @@ export async function obtenerEscenariosActivos(): Promise<Escenario[]> {
     id: documento.id,
     ...documento.data(),
   })) as Escenario[];
+}
+
+// Obtener un escenario por ID desde Firestore normalizando sus campos
+export async function obtenerEscenarioPorId(
+  id: string
+): Promise<Escenario | null> {
+  if (!id.trim()) return null;
+
+  const docSnap = await getDoc(doc(db, "escenarios", id));
+  if (!docSnap.exists()) {
+    return null;
+  }
+
+  const data = docSnap.data();
+  return {
+    id: docSnap.id,
+    titulo: data.titulo ?? data.title ?? "Escenario sin título",
+    categoria: data.categoria ?? data.category ?? "General",
+    descripcion:
+      data.descripcion ??
+      data.description ??
+      "Explora esta actividad interactiva.",
+    dificultad: data.dificultad ?? "Media",
+    duracion: data.duracion ?? "5 - 10 minutos",
+    webglUrl: data.webglUrl ?? "",
+    imgUrl: data.imgUrl ?? data.imagenUrl ?? data.image ?? data.imagen ?? "",
+    activo: Boolean(data.activo ?? true),
+    instrucciones: Array.isArray(data.instrucciones)
+      ? data.instrucciones.map(String)
+      : undefined,
+    creadoEn: data.creadoEn,
+  };
 }
 
 // Obtener todos los escenarios para Administración
