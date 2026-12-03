@@ -1,5 +1,15 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Activity,
+  Compass,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Users,
+  X,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { cerrarSesion } from "../../services/authService";
 import BrainLogo from "../BrainLogo";
@@ -23,14 +33,14 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
 
   const navLinks = esAdmin
     ? [
-        { to: "/", label: "Inicio" },
-        { to: "/administracion", label: "Panel Admin" },
-        { to: "/perfil", label: "Monitoreo de Pacientes" },
+        { to: "/", label: "Inicio", icon: Home },
+        { to: "/administracion", label: "Panel Admin", icon: LayoutDashboard },
+        { to: "/perfil", label: "Monitoreo de Pacientes", icon: Users },
       ]
     : [
-        { to: "/", label: "Inicio" },
-        { to: "/catalogo", label: "Escenarios" },
-        { to: "/resultados", label: "Mi progreso" },
+        { to: "/", label: "Inicio", icon: Home },
+        { to: "/catalogo", label: "Escenarios", icon: Compass },
+        { to: "/resultados", label: "Mi progreso", icon: Activity },
       ];
 
   const isActive = (to: string) => {
@@ -66,15 +76,19 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
         </Link>
 
         <nav className="app-navbar-links" aria-label="Navegación principal">
-          {navLinks.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={isActive(item.to) ? "active" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={isActive(item.to) ? "active" : undefined}
+              >
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="app-navbar-user">
@@ -100,25 +114,31 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
           aria-controls="mobile-nav-menu"
           onClick={() => setMenuOpen((prev) => !prev)}
         >
-          <span />
-          <span />
-          <span />
+          {menuOpen ? (
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {menuOpen && (
         <div id="mobile-nav-menu" className="app-navbar-mobile">
           <nav className="app-navbar-mobile-links" aria-label="Navegación móvil">
-            {navLinks.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={isActive(item.to) ? "active" : undefined}
-                onClick={closeMenu}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={isActive(item.to) ? "active" : undefined}
+                  onClick={closeMenu}
+                >
+                  <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="app-navbar-mobile-user">
@@ -139,7 +159,8 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
               className="app-navbar-logout"
               onClick={handleLogout}
             >
-              Cerrar sesión
+              <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>Cerrar sesión</span>
             </button>
           </div>
         </div>

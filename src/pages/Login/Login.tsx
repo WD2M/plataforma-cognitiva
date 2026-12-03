@@ -1,6 +1,15 @@
 import { useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
+import {
+  Activity,
+  ArrowRight,
+  Compass,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+} from "lucide-react";
 import { iniciarSesion } from "../../services/authService";
 import BrainLogo from "../../components/BrainLogo";
 
@@ -16,45 +25,41 @@ function Login() {
   const [cargando, setCargando] = useState(false);
 
   const handleLogin = async (
-  e: React.FormEvent<HTMLFormElement>
-) => {
-  e.preventDefault();
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
 
-  setError("");
+    setError("");
 
-  try {
-    setCargando(true);
+    try {
+      setCargando(true);
 
-    await iniciarSesion(email.trim(), password);
+      await iniciarSesion(email.trim(), password);
 
-    navigate("/");
+      navigate("/");
+    } catch (error: any) {
+      console.error(error);
 
-  } catch (error: any) {
-
-    console.error(error);
-
-    if (
-      error.code === "auth/invalid-credential" ||
-      error.code === "auth/user-not-found" ||
-      error.code === "auth/wrong-password"
-    ) {
-      setError("Correo o contraseña incorrectos.");
-    } else if (error.code === "auth/too-many-requests") {
-      setError("Demasiados intentos fallidos. Intenta nuevamente más tarde.");
-    } else {
-      setError("No fue posible iniciar sesión.");
+      if (
+        error.code === "auth/invalid-credential" ||
+        error.code === "auth/user-not-found" ||
+        error.code === "auth/wrong-password"
+      ) {
+        setError("Correo o contraseña incorrectos.");
+      } else if (error.code === "auth/too-many-requests") {
+        setError("Demasiados intentos fallidos. Intenta nuevamente más tarde.");
+      } else {
+        setError("No fue posible iniciar sesión.");
+      }
+    } finally {
+      setCargando(false);
     }
+  };
 
-  } finally {
-    setCargando(false);
-  }
-};
   return (
     <div className="login-page">
-
       {/* Panel izquierdo */}
       <section className="login-info">
-
         <div className="brand">
           <div className="brand-icon">
             <BrainLogo width={34} height={34} variant="white" />
@@ -80,7 +85,9 @@ function Login() {
 
           <div className="info-features">
             <div className="feature">
-              <div className="feature-icon">◈</div>
+              <div className="feature-icon">
+                <Compass size={18} strokeWidth={1.75} aria-hidden="true" />
+              </div>
               <div>
                 <strong>Escenarios interactivos</strong>
                 <span>Experiencias diseñadas para el aprendizaje.</span>
@@ -88,7 +95,9 @@ function Login() {
             </div>
 
             <div className="feature">
-              <div className="feature-icon">◉</div>
+              <div className="feature-icon">
+                <Activity size={18} strokeWidth={1.75} aria-hidden="true" />
+              </div>
               <div>
                 <strong>Seguimiento de resultados</strong>
                 <span>Consulta tu progreso y desempeño.</span>
@@ -100,15 +109,11 @@ function Login() {
         <div className="info-footer">
           © 2026 Increase
         </div>
-
       </section>
-
 
       {/* Panel derecho */}
       <section className="login-form-section">
-
         <div className="login-container">
-
           <div className="mobile-logo">
             <div className="brand-icon">
               <BrainLogo width={32} height={32} />
@@ -118,21 +123,17 @@ function Login() {
 
           <div className="login-header">
             <h2>Bienvenido de nuevo</h2>
-            <p>
-              Ingresa a tu cuenta para continuar.
-            </p>
+            <p>Ingresa a tu cuenta para continuar.</p>
           </div>
 
-
           <form onSubmit={handleLogin} className="login-form">
-
             <div className="input-group">
-              <label htmlFor="email">
-                Correo electrónico
-              </label>
+              <label htmlFor="email">Correo electrónico</label>
 
               <div className="input-wrapper">
-                <span className="input-icon">✉</span>
+                <span className="input-icon">
+                  <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
 
                 <input
                   id="email"
@@ -145,20 +146,17 @@ function Login() {
               </div>
             </div>
 
-
             <div className="input-group">
               <div className="password-label">
-                <label htmlFor="password">
-                  Contraseña
-                </label>
+                <label htmlFor="password">Contraseña</label>
 
-                <a href="#">
-                  ¿Olvidaste tu contraseña?
-                </a>
+                <a href="#">¿Olvidaste tu contraseña?</a>
               </div>
 
               <div className="input-wrapper">
-                <span className="input-icon">●</span>
+                <span className="input-icon">
+                  <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
 
                 <input
                   id="password"
@@ -175,21 +173,21 @@ function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label="Mostrar contraseña"
                 >
-                  {showPassword ? "◉" : "○"}
+                  {showPassword ? (
+                    <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Eye size={18} strokeWidth={1.75} aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
 
-
             <div className="login-options">
-
               <label className="remember">
                 <input type="checkbox" />
                 <span>Recordarme</span>
               </label>
-
             </div>
-
 
             {error && (
               <div className="form-error" role="alert">
@@ -202,24 +200,17 @@ function Login() {
               className="login-button"
               disabled={cargando}
             >
-              {cargando ? "Iniciando sesión..." : "Iniciar sesión"}
-              <span>→</span>
+              <span>{cargando ? "Iniciando sesión..." : "Iniciar sesión"}</span>
+              <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
-
           </form>
-
 
           <p className="register-text">
             ¿Aún no tienes una cuenta?{" "}
-            <a href="/registro">
-              Crear cuenta
-            </a>
+            <a href="/registro">Crear cuenta</a>
           </p>
-
         </div>
-
       </section>
-
     </div>
   );
 }

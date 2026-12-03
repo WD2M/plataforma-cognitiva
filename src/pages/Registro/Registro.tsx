@@ -2,6 +2,17 @@ import { useState } from "react";
 import "./Registro.css";
 
 import { useNavigate } from "react-router-dom";
+import {
+  Activity,
+  ArrowRight,
+  Check,
+  Compass,
+  Eye,
+  EyeOff,
+  IdCard,
+  Lock,
+  Mail,
+} from "lucide-react";
 import { registrarUsuario } from "../../services/authService";
 import BrainLogo from "../../components/BrainLogo";
 
@@ -21,73 +32,68 @@ function Registro() {
   const [cargando, setCargando] = useState(false);
 
   const handleRegistro = async (
-  e: React.FormEvent<HTMLFormElement>
-) => {
-  e.preventDefault();
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
 
-  setError("");
+    setError("");
 
-  const nombreLimpio = nombre.trim();
-  const apellidoLimpio = apellido.trim();
-  const documentoLimpio = documento.trim();
-  const emailLimpio = email.trim();
+    const nombreLimpio = nombre.trim();
+    const apellidoLimpio = apellido.trim();
+    const documentoLimpio = documento.trim();
+    const emailLimpio = email.trim();
 
-  if (!nombreLimpio || !apellidoLimpio || !documentoLimpio) {
-    setError("Nombre, apellido y número de documento son obligatorios.");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    setError("Las contraseñas no coinciden.");
-    return;
-  }
-
-  if (password.length < 8) {
-    setError("La contraseña debe tener al menos 8 caracteres.");
-    return;
-  }
-
-  try {
-    setCargando(true);
-
-    await registrarUsuario(
-      nombreLimpio,
-      apellidoLimpio,
-      emailLimpio,
-      password,
-      documentoLimpio
-    );
-
-    navigate("/");
-
-  } catch (error: any) {
-
-    console.error(error);
-
-    if (error.code === "auth/email-already-in-use") {
-      setError("Este correo ya está registrado.");
-    } else if (error.code === "auth/invalid-email") {
-      setError("El correo electrónico no es válido.");
-    } else if (error.code === "auth/weak-password") {
-      setError("La contraseña es demasiado débil.");
-    } else {
-      setError("No fue posible crear la cuenta.");
+    if (!nombreLimpio || !apellidoLimpio || !documentoLimpio) {
+      setError("Nombre, apellido y número de documento son obligatorios.");
+      return;
     }
 
-  } finally {
-    setCargando(false);
-  }
-};
+    if (password !== confirmPassword) {
+      setError("Las contraseñas no coinciden.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("La contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+
+    try {
+      setCargando(true);
+
+      await registrarUsuario(
+        nombreLimpio,
+        apellidoLimpio,
+        emailLimpio,
+        password,
+        documentoLimpio
+      );
+
+      navigate("/");
+    } catch (error: any) {
+      console.error(error);
+
+      if (error.code === "auth/email-already-in-use") {
+        setError("Este correo ya está registrado.");
+      } else if (error.code === "auth/invalid-email") {
+        setError("El correo electrónico no es válido.");
+      } else if (error.code === "auth/weak-password") {
+        setError("La contraseña es demasiado débil.");
+      } else {
+        setError("No fue posible crear la cuenta.");
+      }
+    } finally {
+      setCargando(false);
+    }
+  };
 
   return (
     <div className="register-page">
-
       {/* =====================================
           PANEL IZQUIERDO
       ====================================== */}
 
       <section className="register-info">
-
         <div className="register-brand">
           <div className="register-brand-icon">
             <BrainLogo width={34} height={34} variant="white" />
@@ -96,10 +102,7 @@ function Registro() {
         </div>
 
         <div className="register-info-content">
-
-          <span className="register-tag">
-            CREA TU CUENTA
-          </span>
+          <span className="register-tag">CREA TU CUENTA</span>
 
           <h1>
             Comienza tu
@@ -113,105 +116,71 @@ function Registro() {
           </p>
 
           <div className="register-features">
-
             <div className="register-feature">
               <div className="register-feature-icon">
-                ✓
+                <Check size={18} strokeWidth={1.75} aria-hidden="true" />
               </div>
 
               <div>
                 <strong>Acceso personalizado</strong>
-                <span>
-                  Guarda tus actividades y resultados.
-                </span>
+                <span>Guarda tus actividades y resultados.</span>
               </div>
             </div>
 
             <div className="register-feature">
               <div className="register-feature-icon">
-                ◈
+                <Compass size={18} strokeWidth={1.75} aria-hidden="true" />
               </div>
 
               <div>
                 <strong>Escenarios interactivos</strong>
-                <span>
-                  Explora diferentes actividades de evaluación.
-                </span>
+                <span>Explora diferentes actividades de evaluación.</span>
               </div>
             </div>
 
             <div className="register-feature">
               <div className="register-feature-icon">
-                ◉
+                <Activity size={18} strokeWidth={1.75} aria-hidden="true" />
               </div>
 
               <div>
                 <strong>Seguimiento</strong>
-                <span>
-                  Consulta tu progreso a través de la plataforma.
-                </span>
+                <span>Consulta tu progreso a través de la plataforma.</span>
               </div>
             </div>
-
           </div>
-
         </div>
 
-        <div className="register-info-footer">
-          © 2026 Increase
-        </div>
-
+        <div className="register-info-footer">© 2026 Increase</div>
       </section>
-
 
       {/* =====================================
           FORMULARIO
       ====================================== */}
 
       <section className="register-form-section">
-
         <div className="register-container">
-
           {/* Logo para móvil */}
-
           <div className="register-mobile-logo">
-
             <div className="register-brand-icon">
               <BrainLogo width={32} height={32} />
             </div>
 
             <span>Increase</span>
-
           </div>
-
 
           {/* Encabezado */}
-
           <div className="register-header">
+            <h2>Crear una cuenta</h2>
 
-            <h2>
-              Crear una cuenta
-            </h2>
-
-            <p>
-              Completa tus datos para comenzar.
-            </p>
-
+            <p>Completa tus datos para comenzar.</p>
           </div>
 
-
           <form onSubmit={handleRegistro} className="register-form">
-
-
-            {/* Nombre */}
-
+            {/* Nombre y Apellido */}
             <div className="register-row">
-
               <div className="register-input-group">
-
-                <label htmlFor="firstName">
-                  Nombre
-                </label>
+                <label htmlFor="firstName">Nombre</label>
 
                 <input
                   id="firstName"
@@ -221,17 +190,10 @@ function Registro() {
                   onChange={(e) => setNombre(e.target.value)}
                   required
                 />
-
               </div>
 
-
-              {/* Apellido */}
-
               <div className="register-input-group">
-
-                <label htmlFor="lastName">
-                  Apellido
-                </label>
+                <label htmlFor="lastName">Apellido</label>
 
                 <input
                   id="lastName"
@@ -241,22 +203,16 @@ function Registro() {
                   onChange={(e) => setApellido(e.target.value)}
                   required
                 />
-
               </div>
-
             </div>
 
             {/* Número de documento */}
             <div className="register-input-group">
-
-              <label htmlFor="documento">
-                Número de documento
-              </label>
+              <label htmlFor="documento">Número de documento</label>
 
               <div className="register-input-wrapper">
-
                 <span className="register-input-icon">
-                  🪪
+                  <IdCard size={18} strokeWidth={1.75} aria-hidden="true" />
                 </span>
 
                 <input
@@ -267,24 +223,16 @@ function Registro() {
                   onChange={(e) => setDocumento(e.target.value)}
                   required
                 />
-
               </div>
-
             </div>
 
-
             {/* Correo */}
-
             <div className="register-input-group">
-
-              <label htmlFor="email">
-                Correo electrónico
-              </label>
+              <label htmlFor="email">Correo electrónico</label>
 
               <div className="register-input-wrapper">
-
                 <span className="register-input-icon">
-                  ✉
+                  <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
                 </span>
 
                 <input
@@ -295,24 +243,16 @@ function Registro() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
-
               </div>
-
             </div>
 
-
             {/* Contraseña */}
-
             <div className="register-input-group">
-
-              <label htmlFor="password">
-                Contraseña
-              </label>
+              <label htmlFor="password">Contraseña</label>
 
               <div className="register-input-wrapper">
-
                 <span className="register-input-icon">
-                  ●
+                  <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
                 </span>
 
                 <input
@@ -327,43 +267,34 @@ function Registro() {
                 <button
                   type="button"
                   className="register-password-toggle"
-                  onClick={() =>
-                    setShowPassword(!showPassword)
-                  }
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label="Mostrar contraseña"
                 >
-                  {showPassword ? "◉" : "○"}
+                  {showPassword ? (
+                    <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Eye size={18} strokeWidth={1.75} aria-hidden="true" />
+                  )}
                 </button>
-
               </div>
 
               <span className="register-hint">
                 Usa al menos 8 caracteres.
               </span>
-
             </div>
 
-
             {/* Confirmar contraseña */}
-
             <div className="register-input-group">
-
-              <label htmlFor="confirmPassword">
-                Confirmar contraseña
-              </label>
+              <label htmlFor="confirmPassword">Confirmar contraseña</label>
 
               <div className="register-input-wrapper">
-
                 <span className="register-input-icon">
-                  ●
+                  <Lock size={18} strokeWidth={1.75} aria-hidden="true" />
                 </span>
 
                 <input
                   id="confirmPassword"
-                  type={
-                    showConfirmPassword
-                      ? "text"
-                      : "password"
-                  }
+                  type={showConfirmPassword ? "text" : "password"}
                   placeholder="Repite tu contraseña"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -374,55 +305,39 @@ function Registro() {
                   type="button"
                   className="register-password-toggle"
                   onClick={() =>
-                    setShowConfirmPassword(
-                      !showConfirmPassword
-                    )
+                    setShowConfirmPassword(!showConfirmPassword)
                   }
+                  aria-label="Mostrar confirmación de contraseña"
                 >
-                  {showConfirmPassword ? "◉" : "○"}
+                  {showConfirmPassword ? (
+                    <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Eye size={18} strokeWidth={1.75} aria-hidden="true" />
+                  )}
                 </button>
-
               </div>
-
             </div>
 
-
             {/* Términos */}
-
             <label className="register-terms">
-
-              <input
-                type="checkbox"
-                required
-              />
+              <input type="checkbox" required />
 
               <span>
-                Acepto los{" "}
-                <a href="#">
-                  términos y condiciones
-                </a>{" "}
-                de uso de la plataforma.
+                Acepto los <a href="#">términos y condiciones</a> de uso de la
+                plataforma.
               </span>
-
             </label>
 
             {/* Política de tratamiento de datos (Ley 1581 de 2012) */}
-
             <label className="register-terms">
-
-              <input
-                type="checkbox"
-                required
-              />
+              <input type="checkbox" required />
 
               <span>
                 Autorizo el tratamiento de mis datos personales y registros
                 cognitivos con fines académicos y de investigación, conforme a
                 la Ley 1581 de 2012.
               </span>
-
             </label>
-
 
             {error && (
               <div className="form-error" role="alert">
@@ -431,39 +346,22 @@ function Registro() {
             )}
 
             {/* Botón */}
-
             <button
               type="submit"
               className="register-button"
-              disabled={cargando}>
-                {cargando ? "Creando cuenta..." : "Crear cuenta"}
-
-              <span>
-                →
-              </span>
+              disabled={cargando}
+            >
+              <span>{cargando ? "Creando cuenta..." : "Crear cuenta"}</span>
+              <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
-
           </form>
 
-
           {/* Login */}
-
           <p className="register-login">
-
-            ¿Ya tienes una cuenta?
-
-            {" "}
-
-            <a href="/login">
-              Iniciar sesión
-            </a>
-
+            ¿Ya tienes una cuenta? <a href="/login">Iniciar sesión</a>
           </p>
-
         </div>
-
       </section>
-
     </div>
   );
 }

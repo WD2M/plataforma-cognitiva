@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-//import { useNavigate } from "react-router-dom";
 import {
   collection,
   doc,
@@ -31,7 +30,6 @@ const escalaLikert = [
 
 function FormularioInicial() {
   const { user } = useAuth();
-  //const navigate = useNavigate();
 
   const [documento, setDocumento] = useState("");
   const [edad, setEdad] = useState("");
@@ -49,6 +47,21 @@ function FormularioInicial() {
   const [consentimiento, setConsentimiento] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+
+  const seccion1Completa = Boolean(
+    documento.trim() &&
+      edad &&
+      genero &&
+      escolaridad &&
+      idiomaMaterno.trim() &&
+      ciudad.trim() &&
+      ocupacionActual.trim() &&
+      ocupacionAnterior.trim()
+  );
+  const seccion2Completa = Boolean(diagnostico && olvidos && atencion);
+  const seccion3Completa = Boolean(
+    objetivosSeleccionados.length > 0 && consentimiento
+  );
 
   function alternarObjetivo(objetivo: string) {
     setObjetivosSeleccionados((actuales) =>
@@ -125,8 +138,6 @@ function FormularioInicial() {
 
       await lote.commit();
 
-      // Recarga el perfil de AuthContext para que la aplicación
-      // reconozca el formulario como completado.
       window.location.replace("/");
     } catch (err) {
       console.error("Error guardando caracterización:", err);
@@ -149,8 +160,10 @@ function FormularioInicial() {
             Cuéntanos un poco sobre ti y tus objetivos. Esta información
             nos ayudará a personalizar tu experiencia en la plataforma.
           </p>
-          <div className="formulario-progreso">
-            <span />
+          <div className="formulario-progreso" aria-hidden="true">
+            <span className={seccion1Completa ? "is-complete" : "is-active"} />
+            <span className={seccion2Completa ? "is-complete" : seccion1Completa ? "is-active" : undefined} />
+            <span className={seccion3Completa ? "is-complete" : seccion2Completa ? "is-active" : undefined} />
           </div>
           <small>Formulario inicial</small>
         </header>
@@ -277,24 +290,26 @@ function FormularioInicial() {
               dificultad relacionada con la atención o la memoria?
             </legend>
 
-            {[
-              ["si", "Sí"],
-              ["no", "No"],
-              ["no-se", "No estoy seguro/a"],
-              ["prefiero-no", "Prefiero no responder"],
-            ].map(([valor, texto]) => (
-              <label className="opcion-radio" key={valor}>
-                <input
-                  type="radio"
-                  name="diagnostico"
-                  value={valor}
-                  checked={diagnostico === valor}
-                  onChange={(e) => setDiagnostico(e.target.value)}
-                  required
-                />
-                {texto}
-              </label>
-            ))}
+            <div className="radio-grupo">
+              {[
+                ["si", "Sí"],
+                ["no", "No"],
+                ["no-se", "No estoy seguro/a"],
+                ["prefiero-no", "Prefiero no responder"],
+              ].map(([valor, texto]) => (
+                <label className="opcion-radio" key={valor}>
+                  <input
+                    type="radio"
+                    name="diagnostico"
+                    value={valor}
+                    checked={diagnostico === valor}
+                    onChange={(e) => setDiagnostico(e.target.value)}
+                    required
+                  />
+                  <span>{texto}</span>
+                </label>
+              ))}
+            </div>
           </fieldset>
 
           <fieldset className="pregunta">
@@ -313,7 +328,7 @@ function FormularioInicial() {
                     onChange={(e) => setOlvidos(e.target.value)}
                     required
                   />
-                  <span>{index + 1}</span>
+                  <span className="tabular-nums">{index + 1}</span>
                   <small>{opcion}</small>
                 </label>
               ))}
@@ -337,7 +352,7 @@ function FormularioInicial() {
                     onChange={(e) => setAtencion(e.target.value)}
                     required
                   />
-                  <span>{index + 1}</span>
+                  <span className="tabular-nums">{index + 1}</span>
                   <small>{opcion}</small>
                 </label>
               ))}

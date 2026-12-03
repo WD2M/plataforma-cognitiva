@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
+import { ArrowRight, Layers } from "lucide-react";
 import "./ScanarioCard.css";
+
 interface Scenario {
   id: string;
   title: string;
@@ -16,7 +18,6 @@ interface ScenarioCardProps {
 function ScenarioCard({ scenario }: ScenarioCardProps) {
   return (
     <article className="scenario-card">
-
       <div className="scenario-image">
         <img
           src={scenario.image}
@@ -25,35 +26,24 @@ function ScenarioCard({ scenario }: ScenarioCardProps) {
         />
 
         <span className="scenario-category">
-          {scenario.category}
+          <Layers size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span>{scenario.category}</span>
         </span>
       </div>
 
       <div className="scenario-content">
-
         <h2>{scenario.title}</h2>
 
-        <p>
-          {scenario.description}
-        </p>
+        <p>{scenario.description}</p>
 
         <Link
           to={scenario.url || `/escenario/${scenario.id}`}
           className="scenario-button"
         >
-          Iniciar escenario
+          <span>Iniciar escenario</span>
+          <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
         </Link>
-        {/*<a
-          href={scenario.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="scenario-button"
-        >
-          Iniciar escenario
-        </a>*/}
-
       </div>
-
     </article>
   );
 }
