@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Navbar from "../../components/Navbar/Navbar";
+import GestionAdministradores from "../../components/GestionAdministradores/GestionAdministradores";
 import { cerrarSesion } from "../../services/authService";
 import { useNavigate } from "react-router-dom";
 import {
@@ -52,7 +53,7 @@ function formatearFecha(fecha: unknown): string {
 }
 
 function Perfil({ vista = "perfil" }: PerfilProps) {
-  const { user, perfil, loading: authLoading } = useAuth();
+  const { user, perfil, esSuperAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
@@ -994,6 +995,9 @@ function Perfil({ vista = "perfil" }: PerfilProps) {
             )}
           </section>
         ) : null}
+
+        {/* GESTIÓN DE ADMINISTRADORES (EXCLUSIVO SUPERADMINISTRADOR) */}
+        {esSuperAdmin && vista === "perfil" && <GestionAdministradores />}
 
         {/* SEGURIDAD */}
         {mostrarCuenta && (

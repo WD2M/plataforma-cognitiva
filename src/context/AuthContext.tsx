@@ -18,6 +18,7 @@ export interface PerfilUsuario {
   apellido: string;
   email: string;
   rol: string;
+  esSuperAdmin?: boolean;
   estado: boolean;
   documento?: string;
 }
@@ -29,8 +30,11 @@ interface Escenarios {
 interface AuthContextType {
   user: User | null;
   perfil: PerfilUsuario | null;
+  esSuperAdmin: boolean;
   escenario: Escenarios | null;
   loading: boolean;
+  verificandoAcceso: boolean;
+  setVerificandoAcceso: (valor: boolean) => void;
   profileError: string | null;
   recargarPerfil: () => Promise<void>;
 }
@@ -38,8 +42,11 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   perfil: null,
+  esSuperAdmin: false,
   escenario: null,
   loading: true,
+  verificandoAcceso: false,
+  setVerificandoAcceso: () => {},
   profileError: null,
   recargarPerfil: async () => {},
 });
@@ -59,9 +66,11 @@ export function AuthProvider({ children }: Props) {
   const [user, setUser] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<PerfilUsuario | null>(null);
   const [loading, setLoading] = useState(true);
+  const [verificandoAcceso, setVerificandoAccesoState] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [escenario, setEscenario] = useState<Escenarios | null>(null);
   const solicitudIdRef = useRef(0);
+  const verificandoAccesoRef = useRef(false);
 
   const cargarPerfilYConteo = useCallback(async (currentUser: User) => {
     const solicitudId = ++solicitudIdRef.current;
@@ -132,8 +141,35 @@ export function AuthProvider({ children }: Props) {
     await cargarPerfilYConteo(currentUser);
   }, [cargarPerfilYConteo]);
 
+  const setVerificandoAcceso = useCallback(
+    (valor: boolean) => {
+      verificandoAccesoRef.current = valor;
+      setVerificandoAccesoState(valor);
+
+      if (!valor) {
+        const currentUser = auth.currentUser;
+        if (currentUser) {
+          setUser(currentUser);
+          void cargarPerfilYConteo(currentUser);
+        } else {
+          solicitudIdRef.current++;
+          setUser(null);
+          setPerfil(null);
+          setEscenario(null);
+          setProfileError(null);
+          setLoading(false);
+        }
+      }
+    },
+    [cargarPerfilYConteo]
+  );
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (verificandoAccesoRef.current) {
+        return;
+      }
+
       setLoading(true);
       setProfileError(null);
       setUser(currentUser);
@@ -152,14 +188,21 @@ export function AuthProvider({ children }: Props) {
     return unsubscribe;
   }, [cargarPerfilYConteo]);
 
+  const esSuperAdmin =
+    perfil?.rol?.toLowerCase() === "administrador" &&
+    perfil?.esSuperAdmin === true;
+
   return (
     <AuthContext.Provider
       value={{
         user,
         perfil,
-        loading,
-        profileError,
+        esSuperAdmin,
         escenario,
+        loading,
+        verificandoAcceso,
+        setVerificandoAcceso,
+        profileError,
         recargarPerfil,
       }}
     >

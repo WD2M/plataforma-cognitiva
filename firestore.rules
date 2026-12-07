@@ -21,6 +21,11 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.rol == 'administrador';
     }
 
+    function isSuperAdmin() {
+      return isAdmin()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.esSuperAdmin == true;
+    }
+
     // ------------------------------------------
     // USERS (USUARIOS Y PERFILES)
     // ------------------------------------------
@@ -28,13 +33,21 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
 
-      allow create: if isOwner(userId)
-        && request.resource.data.rol == 'participante'
-        && request.resource.data.estado == false;
+      allow create: if (
+          isOwner(userId)
+          && request.resource.data.rol == 'participante'
+          && request.resource.data.estado == false
+          && (!('esSuperAdmin' in request.resource.data) || request.resource.data.esSuperAdmin == false)
+        )
+        || (
+          isSuperAdmin()
+          && request.resource.data.rol == 'administrador'
+          && request.resource.data.esSuperAdmin == false
+        );
 
       allow update: if (
           isOwner(userId)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol', 'uid', 'email', 'creadoEn'])
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol', 'esSuperAdmin', 'uid', 'email', 'creadoEn'])
           && (
             request.resource.data.estado == resource.data.estado
             || (
@@ -43,9 +56,19 @@ service cloud.firestore {
             )
           )
         )
-        || isAdmin();
+        || (
+          isAdmin()
+          && resource.data.rol != 'administrador'
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol', 'esSuperAdmin'])
+        )
+        || (
+          isSuperAdmin()
+          && resource.data.esSuperAdmin != true
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['esSuperAdmin'])
+        );
 
-      allow delete: if isAdmin();
+      allow delete: if (isAdmin() && resource.data.rol != 'administrador')
+        || (isSuperAdmin() && resource.data.esSuperAdmin != true);
     }
 
     // ------------------------------------------

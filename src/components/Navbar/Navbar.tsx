@@ -7,6 +7,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PlusSquare,
+  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
@@ -20,22 +22,28 @@ interface NavbarProps {
   brandTo?: string;
 }
 
-function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
+function Navbar({ subtitle, brandTo }: NavbarProps) {
   const { perfil } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
+  const resolvedBrandTo = brandTo ?? (esAdmin ? "/administracion" : "/");
   const profileLink = "/perfil";
   const avatarInitial =
     perfil?.nombre?.trim().charAt(0).toUpperCase() || "U";
 
   const navLinks = esAdmin
     ? [
-        { to: "/", label: "Inicio", icon: Home },
         { to: "/administracion", label: "Panel Admin", icon: LayoutDashboard },
         { to: "/pacientes", label: "Monitoreo de Pacientes", icon: Users },
+        {
+          to: "/administracion/nuevo-escenario",
+          label: "Nuevo Escenario",
+          icon: PlusSquare,
+        },
+        { to: "/perfil", label: "Perfil y Admins", icon: ShieldCheck },
       ]
     : [
         { to: "/", label: "Inicio", icon: Home },
@@ -46,6 +54,9 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
   const isActive = (to: string) => {
     if (to === "/") {
       return location.pathname === "/";
+    }
+    if (to === "/administracion") {
+      return location.pathname === "/administracion";
     }
     return location.pathname.startsWith(to);
   };
@@ -65,7 +76,11 @@ function Navbar({ subtitle, brandTo = "/" }: NavbarProps) {
   return (
     <header className="app-navbar">
       <div className="app-navbar-bar">
-        <Link to={brandTo} className="app-navbar-brand" onClick={closeMenu}>
+        <Link
+          to={resolvedBrandTo}
+          className="app-navbar-brand"
+          onClick={closeMenu}
+        >
           <div className="app-navbar-brand-icon">
             <BrainLogo width={34} height={34} />
           </div>

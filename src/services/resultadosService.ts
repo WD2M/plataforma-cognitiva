@@ -352,6 +352,8 @@ export interface PacienteMonitoreo {
   ciudad?: string;
   ocupacionActual?: string;
   diagnosticoDificultad?: string;
+  frecuenciaOlvidos?: number;
+  percepcionDificultadesAtencion?: number;
   objetivos?: string[];
   resultados: RegistroResultado[];
   totalPartidas: number;
@@ -503,6 +505,14 @@ export async function obtenerDiagnosticoPacientes(): Promise<DiagnosticoPaciente
         ciudad: data.ciudad || caract.ciudad || "",
         ocupacionActual: data.ocupacionActual || caract.ocupacionActual || "",
         diagnosticoDificultad: data.diagnosticoDificultad || caract.diagnosticoDificultad || "",
+        frecuenciaOlvidos:
+          typeof caract.frecuenciaOlvidos === "number"
+            ? caract.frecuenciaOlvidos
+            : undefined,
+        percepcionDificultadesAtencion:
+          typeof caract.percepcionDificultadesAtencion === "number"
+            ? caract.percepcionDificultadesAtencion
+            : undefined,
         objetivos: data.objetivos || caract.objetivos || [],
         resultados: misResultados,
         totalPartidas,
@@ -559,6 +569,14 @@ export async function obtenerDiagnosticoPacientes(): Promise<DiagnosticoPaciente
       ciudad: caract.ciudad,
       ocupacionActual: caract.ocupacionActual,
       diagnosticoDificultad: caract.diagnosticoDificultad,
+      frecuenciaOlvidos:
+        typeof caract.frecuenciaOlvidos === "number"
+          ? caract.frecuenciaOlvidos
+          : undefined,
+      percepcionDificultadesAtencion:
+        typeof caract.percepcionDificultadesAtencion === "number"
+          ? caract.percepcionDificultadesAtencion
+          : undefined,
       objetivos: caract.objetivos,
       resultados: misResultados,
       totalPartidas,
