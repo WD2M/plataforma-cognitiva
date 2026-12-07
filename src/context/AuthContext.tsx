@@ -31,6 +31,8 @@ interface AuthContextType {
   perfil: PerfilUsuario | null;
   escenario: Escenarios | null;
   loading: boolean;
+  verificandoAcceso: boolean;
+  setVerificandoAcceso: (valor: boolean) => void;
   profileError: string | null;
   recargarPerfil: () => Promise<void>;
 }
@@ -40,6 +42,8 @@ const AuthContext = createContext<AuthContextType>({
   perfil: null,
   escenario: null,
   loading: true,
+  verificandoAcceso: false,
+  setVerificandoAcceso: () => {},
   profileError: null,
   recargarPerfil: async () => {},
 });
@@ -59,9 +63,11 @@ export function AuthProvider({ children }: Props) {
   const [user, setUser] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<PerfilUsuario | null>(null);
   const [loading, setLoading] = useState(true);
+  const [verificandoAcceso, setVerificandoAccesoState] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [escenario, setEscenario] = useState<Escenarios | null>(null);
   const solicitudIdRef = useRef(0);
+  const verificandoAccesoRef = useRef(false);
 
   const cargarPerfilYConteo = useCallback(async (currentUser: User) => {
     const solicitudId = ++solicitudIdRef.current;
@@ -132,8 +138,35 @@ export function AuthProvider({ children }: Props) {
     await cargarPerfilYConteo(currentUser);
   }, [cargarPerfilYConteo]);
 
+  const setVerificandoAcceso = useCallback(
+    (valor: boolean) => {
+      verificandoAccesoRef.current = valor;
+      setVerificandoAccesoState(valor);
+
+      if (!valor) {
+        const currentUser = auth.currentUser;
+        if (currentUser) {
+          setUser(currentUser);
+          void cargarPerfilYConteo(currentUser);
+        } else {
+          solicitudIdRef.current++;
+          setUser(null);
+          setPerfil(null);
+          setEscenario(null);
+          setProfileError(null);
+          setLoading(false);
+        }
+      }
+    },
+    [cargarPerfilYConteo]
+  );
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (verificandoAccesoRef.current) {
+        return;
+      }
+
       setLoading(true);
       setProfileError(null);
       setUser(currentUser);
@@ -158,6 +191,8 @@ export function AuthProvider({ children }: Props) {
         user,
         perfil,
         loading,
+        verificandoAcceso,
+        setVerificandoAcceso,
         profileError,
         escenario,
         recargarPerfil,

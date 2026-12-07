@@ -12,9 +12,10 @@ export default function OnboardingGuard({
   children,
   allowAdmin = false,
 }: Props) {
-  const { user, perfil, loading, profileError, recargarPerfil } = useAuth();
+  const { user, perfil, loading, verificandoAcceso, profileError, recargarPerfil } =
+    useAuth();
 
-  if (loading) {
+  if (loading || verificandoAcceso) {
     return <LoadingScreen mensaje="Cargando tu perfil..." />;
   }
 

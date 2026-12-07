@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Download,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import "./Administracion.css";
 import BrainLogo from "../../components/BrainLogo";
+import { useAuth } from "../../context/AuthContext";
 import { cerrarSesion } from "../../services/authService";
 import {
   obtenerTodosLosResultados,
@@ -54,14 +56,38 @@ function formatearFechaHora(fecha: unknown): string {
   }
 }
 
+function escaparCeldaCsv(valor: unknown): string {
+  const texto = String(valor ?? "").replace(/\r?\n|\r/g, " ");
+  return `"${texto.replace(/"/g, '""')}"`;
+}
+
+function formatearFechaCsv(fecha: unknown): string {
+  if (!fecha) return "—";
+  try {
+    const timestamp = fecha as Timestamp;
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(fecha as string | number | Date);
+    return date.toLocaleString("es-CO", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "—";
+  }
+}
+
 function Administracion() {
   const navigate = useNavigate();
+  const { user: currentUser } = useAuth();
 
   // Estados de datos reales
   const [resultados, setResultados] = useState<RegistroResultado[]>([]);
   const [pacientes, setPacientes] = useState<PacienteMonitoreo[]>([]);
   const [escenarios, setEscenarios] = useState<EscenarioItem[]>([]);
   const [cargandoDatos, setCargandoDatos] = useState(true);
+  const [avisoExportacion, setAvisoExportacion] = useState("");
 
   // Búsqueda y detalle de paciente
   const [busquedaUsuario, setBusquedaUsuario] = useState("");
@@ -151,6 +177,72 @@ function Administracion() {
     } catch (error) {
       console.error("Error cerrando sesión:", error);
     }
+  };
+
+  const handleExportarCsv = () => {
+    setAvisoExportacion("");
+
+    if (resultados.length === 0) {
+      setAvisoExportacion(
+        "Aún no hay evaluaciones registradas para exportar a CSV."
+      );
+      return;
+    }
+
+    const pacientesPorUid = new Map<string, PacienteMonitoreo>(
+      pacientes.map((p) => [p.uid, p])
+    );
+
+    const encabezados = [
+      "Nombre",
+      "Correo",
+      "Documento",
+      "Edad",
+      "Frecuencia_Olvidos",
+      "Dificultad_Atencion",
+      "Objetivos",
+      "Escenario",
+      "Puntuacion",
+      "Aciertos",
+      "Fallos",
+      "Intentos",
+      "Fecha_Evaluacion",
+    ];
+
+    const filas = resultados.map((r) => {
+      const pac = pacientesPorUid.get(r.userUid);
+      return [
+        pac?.nombreCompleto || r.usuarioNombre || "Participante",
+        pac?.email || r.usuarioEmail || "—",
+        pac?.documento || "Sin registrar",
+        pac?.edad ?? "S/R",
+        pac?.frecuenciaOlvidos ?? "S/R",
+        pac?.percepcionDificultadesAtencion ?? "S/R",
+        pac?.objetivos?.length ? pac.objetivos.join(" | ") : "S/R",
+        r.escenarioTitulo || r.escenarioId,
+        r.puntuacion,
+        r.aciertosTotales ?? 0,
+        r.fallosTotales ?? 0,
+        r.intentosTotales ?? 0,
+        formatearFechaCsv(r.creadoEn),
+      ]
+        .map(escaparCeldaCsv)
+        .join(",");
+    });
+
+    const contenidoCsv = `\uFEFF${[encabezados.map(escaparCeldaCsv).join(","), ...filas].join("\r\n")}`;
+    const blob = new Blob([contenidoCsv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    const fechaArchivo = new Date().toISOString().slice(0, 10);
+    enlace.href = url;
+    enlace.setAttribute("download", `increase-resultados-${fechaArchivo}.csv`);
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -329,8 +421,30 @@ function Administracion() {
                 <Users size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>Monitoreo de Pacientes</span>
               </button>
+
+              <button
+                type="button"
+                onClick={handleExportarCsv}
+                disabled={cargandoDatos}
+              >
+                <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Exportar datos (CSV)</span>
+              </button>
             </div>
           </section>
+
+          {avisoExportacion && (
+            <div className="admin-export-notice" role="status">
+              <span>{avisoExportacion}</span>
+              <button
+                type="button"
+                aria-label="Cerrar aviso"
+                onClick={() => setAvisoExportacion("")}
+              >
+                <X size={14} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           {/* DETALLE DEL PACIENTE SELECCIONADO (SI HAY UNO ACTIVO) */}
           {pacienteSeleccionado && (
@@ -515,7 +629,10 @@ function Administracion() {
                     </div>
 
                     <div className="user-data">
-                      <strong>{usuario.nombreCompleto}</strong>
+                      <strong>
+                        {usuario.nombreCompleto}
+                        {usuario.uid === currentUser?.uid ? " (Tú)" : ""}
+                      </strong>
 
                       <span>
                         Doc: {usuario.documento} · {usuario.email}

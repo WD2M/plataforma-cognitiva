@@ -6,17 +6,22 @@ import LoadingScreen from "./LoadingScreen";
 
 interface Props {
   children: ReactNode;
+  disallowAdmin?: boolean;
 }
 
-function ProtectedRoute({ children }: Props) {
-  const { user, loading } = useAuth();
+function ProtectedRoute({ children, disallowAdmin = false }: Props) {
+  const { user, perfil, loading, verificandoAcceso } = useAuth();
 
-  if (loading) {
+  if (loading || verificandoAcceso) {
     return <LoadingScreen mensaje="Verificando sesión..." />;
   }
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (disallowAdmin && perfil?.rol?.toLowerCase() === "administrador") {
+    return <Navigate to="/administracion" replace />;
   }
 
   return <>{children}</>;

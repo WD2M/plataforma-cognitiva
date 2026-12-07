@@ -17,6 +17,7 @@ import {
   iniciarSesion,
   obtenerRolUsuario,
 } from "../../services/authService";
+import { useAuth } from "../../context/AuthContext";
 import BrainLogo from "../../components/BrainLogo";
 import NeuralStage3D from "../../components/NeuralStage3D";
 
@@ -40,6 +41,7 @@ function Login() {
   };
 
   const navigate = useNavigate();
+  const { setVerificandoAcceso } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,6 +60,7 @@ function Login() {
 
     try {
       setCargando(true);
+      setVerificandoAcceso(true);
 
       const user = await iniciarSesion(email.trim(), password);
       const rol = (await obtenerRolUsuario(user.uid))?.toLowerCase();
@@ -101,6 +104,7 @@ function Login() {
         setError("No fue posible iniciar sesión.");
       }
     } finally {
+      setVerificandoAcceso(false);
       setCargando(false);
     }
   };

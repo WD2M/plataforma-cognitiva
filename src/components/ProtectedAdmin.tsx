@@ -9,9 +9,10 @@ interface Props {
 }
 
 function ProtectedAdmin({ children }: Props) {
-  const { user, perfil, loading, profileError, recargarPerfil } = useAuth();
+  const { user, perfil, loading, verificandoAcceso, profileError, recargarPerfil } =
+    useAuth();
 
-  if (loading) {
+  if (loading || verificandoAcceso) {
     return <LoadingScreen mensaje="Verificando permisos de administrador..." />;
   }
 
@@ -32,7 +33,12 @@ function ProtectedAdmin({ children }: Props) {
   }
 
   if (perfil.rol?.toLowerCase() !== "administrador") {
-    return <Navigate to="/" replace />;
+    return (
+      <Navigate
+        to={perfil.estado === true ? "/inicio" : "/formularioinicial"}
+        replace
+      />
+    );
   }
 
   return <>{children}</>;

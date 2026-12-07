@@ -6,6 +6,7 @@ import {
   Clock,
   Gauge,
   Info,
+  Monitor,
 } from "lucide-react";
 import "./Escenario.css";
 import BrainLogo from "../../components/BrainLogo";
@@ -109,9 +110,32 @@ function Escenario() {
   const [estado, setEstado] = useState("Esperando inicio de la actividad...");
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const guardando = useRef(false);
+  const resultadoGuardadoRef = useRef(false);
   const sesionDocIdRef = useRef<string | null>(null);
   const ultimoHashPartida = useRef<string>("");
   const maxJugadasSesionRef = useRef<number>(0);
+
+  const [esMovilOPantallaEstrecha, setEsMovilOPantallaEstrecha] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const uaMovil =
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      );
+    return window.innerWidth < 768 || uaMovil;
+  });
+
+  useEffect(() => {
+    function verificarPantalla() {
+      const uaMovil =
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent
+        );
+      setEsMovilOPantallaEstrecha(window.innerWidth < 768 || uaMovil);
+    }
+
+    window.addEventListener("resize", verificarPantalla);
+    return () => window.removeEventListener("resize", verificarPantalla);
+  }, []);
 
   useEffect(() => {
     if (authLoading) return;
@@ -122,6 +146,11 @@ function Escenario() {
       setCargandoEscenario(true);
       setErrorEscenario("");
       setIframeCargando(true);
+      resultadoGuardadoRef.current = false;
+      guardando.current = false;
+      sesionDocIdRef.current = null;
+      ultimoHashPartida.current = "";
+      maxJugadasSesionRef.current = 0;
 
       const escenarioKey = id || "1";
 
@@ -267,8 +296,9 @@ function Escenario() {
           return;
         }
 
-        if (guardando.current) return;
+        if (guardando.current || resultadoGuardadoRef.current) return;
 
+        resultadoGuardadoRef.current = true;
         guardando.current = true;
         setEstado(
           `Progreso registrado: ${totalAciertos} aciertos, ${totalFallos} fallos...`
@@ -292,11 +322,12 @@ function Escenario() {
             sesionDocIdRef.current = docId;
             ultimoHashPartida.current = hashEstado;
             setEstado(
-              `Informe actualizado (${totalAciertos} aciertos / ${totalFallos} fallos).`
+              `Informe guardado (${totalAciertos} aciertos / ${totalFallos} fallos).`
             );
           })
           .catch((error) => {
             console.error("Error guardando resultados:", error);
+            resultadoGuardadoRef.current = false;
             setEstado("No se pudieron guardar los resultados.");
           })
           .finally(() => {
@@ -442,6 +473,16 @@ function Escenario() {
 
         {/* WEBGL */}
         <section className="webgl-section">
+          {esMovilOPantallaEstrecha && (
+            <div className="escenario-mobile-banner" role="note">
+              <Monitor size={18} strokeWidth={1.75} aria-hidden="true" />
+              <p>
+                Para una experiencia óptima y el uso de controles de teclado, te
+                recomendamos realizar los ejercicios cognitivos desde un
+                computador de escritorio o portátil.
+              </p>
+            </div>
+          )}
 
           <div className="webgl-header">
 

@@ -57,7 +57,7 @@ function App() {
 
         
 
-        <Route path="/formularioinicial" element={<ProtectedRoute><FormularioInicial /></ProtectedRoute>} />
+        <Route path="/formularioinicial" element={<ProtectedRoute disallowAdmin><FormularioInicial /></ProtectedRoute>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
 
