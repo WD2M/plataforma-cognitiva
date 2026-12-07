@@ -28,9 +28,15 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
 
-      allow create: if isOwner(userId)
-        && request.resource.data.rol == 'participante'
-        && request.resource.data.estado == false;
+      allow create: if (
+          isOwner(userId)
+          && request.resource.data.rol == 'participante'
+          && request.resource.data.estado == false
+        )
+        || (
+          isAdmin()
+          && request.resource.data.rol == 'administrador'
+        );
 
       allow update: if (
           isOwner(userId)

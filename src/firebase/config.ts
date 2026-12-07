@@ -8,7 +8,7 @@ import { getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyCsRXlFCRm6SUHerhFRuSeMAFNXv2NhOrY",
   authDomain: "lapsucc-4c251.firebaseapp.com",
   projectId: "lapsucc-4c251",

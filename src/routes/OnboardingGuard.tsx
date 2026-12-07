@@ -5,9 +5,13 @@ import LoadingScreen from "../components/LoadingScreen";
 
 interface Props {
   children: ReactNode;
+  allowAdmin?: boolean;
 }
 
-export default function OnboardingGuard({ children }: Props) {
+export default function OnboardingGuard({
+  children,
+  allowAdmin = false,
+}: Props) {
   const { user, perfil, loading, profileError, recargarPerfil } = useAuth();
 
   if (loading) {
@@ -30,8 +34,12 @@ export default function OnboardingGuard({ children }: Props) {
     );
   }
 
-  // El administrador no requiere diligenciar el formulario inicial de participante
+  // El administrador tiene su panel y navegación exclusivos; no debe caer en las vistas de participante
   const esAdmin = perfil.rol?.toLowerCase() === "administrador";
+  if (esAdmin && !allowAdmin) {
+    return <Navigate to="/administracion" replace />;
+  }
+
   if (!esAdmin && perfil.estado !== true) {
     return <Navigate to="/formularioinicial" replace />;
   }

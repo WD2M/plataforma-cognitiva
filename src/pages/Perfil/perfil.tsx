@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Navbar from "../../components/Navbar/Navbar";
+import GestionAdministradores from "../../components/GestionAdministradores/GestionAdministradores";
 import { cerrarSesion } from "../../services/authService";
 import { useNavigate } from "react-router-dom";
 import {
@@ -994,6 +995,9 @@ function Perfil({ vista = "perfil" }: PerfilProps) {
             )}
           </section>
         ) : null}
+
+        {/* GESTIÓN DE ADMINISTRADORES (EXCLUSIVO ADMIN) */}
+        {esAdmin && vista === "perfil" && <GestionAdministradores />}
 
         {/* SEGURIDAD */}
         {mostrarCuenta && (

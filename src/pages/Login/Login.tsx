@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent } from "react";
 import "./Login.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
@@ -9,12 +9,21 @@ import {
   EyeOff,
   Lock,
   Mail,
+  ShieldCheck,
+  User,
 } from "lucide-react";
-import { iniciarSesion } from "../../services/authService";
+import {
+  cerrarSesion,
+  iniciarSesion,
+  obtenerRolUsuario,
+} from "../../services/authService";
 import BrainLogo from "../../components/BrainLogo";
 import NeuralStage3D from "../../components/NeuralStage3D";
 
+type TipoAcceso = "usuario" | "administrador";
+
 function Login() {
+  const [tipoAcceso, setTipoAcceso] = useState<TipoAcceso>("usuario");
   const [showPassword, setShowPassword] = useState(false);
   const pointerRef = useRef({ x: 0, y: 0 });
 
@@ -38,29 +47,49 @@ function Login() {
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  const handleLogin = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
+  const handleCambiarTipoAcceso = (nuevoTipo: TipoAcceso) => {
+    setTipoAcceso(nuevoTipo);
+    setError("");
+  };
 
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setError("");
 
     try {
       setCargando(true);
 
-      await iniciarSesion(email.trim(), password);
+      const user = await iniciarSesion(email.trim(), password);
+      const rol = (await obtenerRolUsuario(user.uid))?.toLowerCase();
 
-      navigate("/");
-    } catch (error: any) {
+      if (tipoAcceso === "administrador") {
+        if (rol !== "administrador") {
+          await cerrarSesion();
+          setError(
+            "Esta cuenta no tiene permisos de administrador. Verifica el tipo de acceso seleccionado."
+          );
+          return;
+        }
+        navigate("/administracion");
+        return;
+      }
+
+      if (rol === "administrador") {
+        navigate("/administracion");
+      } else {
+        navigate("/");
+      }
+    } catch (error: unknown) {
       console.error(error);
+      const code = (error as { code?: string })?.code;
 
       if (
-        error.code === "auth/invalid-credential" ||
-        error.code === "auth/user-not-found" ||
-        error.code === "auth/wrong-password"
+        code === "auth/invalid-credential" ||
+        code === "auth/user-not-found" ||
+        code === "auth/wrong-password"
       ) {
         setError("Correo o contraseña incorrectos.");
-      } else if (error.code === "auth/too-many-requests") {
+      } else if (code === "auth/too-many-requests") {
         setError("Demasiados intentos fallidos. Intenta nuevamente más tarde.");
       } else {
         setError("No fue posible iniciar sesión.");
@@ -69,6 +98,8 @@ function Login() {
       setCargando(false);
     }
   };
+
+  const esModoAdmin = tipoAcceso === "administrador";
 
   return (
     <div className="login-page">
@@ -92,7 +123,9 @@ function Login() {
         </div>
 
         <div className="info-content">
-          <span className="welcome-tag">PLATAFORMA INTERACTIVA</span>
+          <span className="welcome-tag">
+            {esModoAdmin ? "ACCESO DE SUPERVISIÓN" : "PLATAFORMA INTERACTIVA"}
+          </span>
 
           <h1>
             Explora.
@@ -103,8 +136,9 @@ function Login() {
           </h1>
 
           <p>
-            Plataforma web de escenarios interactivos para la exploración
-            y el entrenamiento de procesos cognitivos.
+            {esModoAdmin
+              ? "Portal administrativo para la gestión de escenarios cognitivos, monitoreo de participantes y administración de la plataforma."
+              : "Plataforma web de escenarios interactivos para la exploración y el entrenamiento de procesos cognitivos."}
           </p>
 
           <div className="info-features">
@@ -130,9 +164,7 @@ function Login() {
           </div>
         </div>
 
-        <div className="info-footer">
-          © 2026 Increase
-        </div>
+        <div className="info-footer">© 2026 Increase</div>
       </section>
 
       {/* Panel derecho */}
@@ -147,7 +179,44 @@ function Login() {
 
           <div className="login-header">
             <h2>Bienvenido de nuevo</h2>
-            <p>Ingresa a tu cuenta para continuar.</p>
+            <p>
+              {esModoAdmin
+                ? "Ingresa con tu cuenta de administrador."
+                : "Ingresa a tu cuenta para continuar."}
+            </p>
+          </div>
+
+          {/* Selector de tipo de acceso */}
+          <div
+            className="role-switcher"
+            role="tablist"
+            aria-label="Tipo de acceso"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tipoAcceso === "usuario"}
+              className={`role-switcher-btn${
+                tipoAcceso === "usuario" ? " active" : ""
+              }`}
+              onClick={() => handleCambiarTipoAcceso("usuario")}
+            >
+              <User size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>Usuarios</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tipoAcceso === "administrador"}
+              className={`role-switcher-btn${
+                tipoAcceso === "administrador" ? " active" : ""
+              }`}
+              onClick={() => handleCambiarTipoAcceso("administrador")}
+            >
+              <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>Administradores</span>
+            </button>
           </div>
 
           <form onSubmit={handleLogin} className="login-form">
@@ -174,7 +243,9 @@ function Login() {
               <div className="password-label">
                 <label htmlFor="password">Contraseña</label>
 
-                <a href="#">¿Olvidaste tu contraseña?</a>
+                <Link to="/recuperar-contrasena">
+                  ¿Olvidaste tu contraseña?
+                </Link>
               </div>
 
               <div className="input-wrapper">
@@ -224,15 +295,27 @@ function Login() {
               className="login-button"
               disabled={cargando}
             >
-              <span>{cargando ? "Iniciando sesión..." : "Iniciar sesión"}</span>
+              <span>
+                {cargando
+                  ? "Verificando acceso..."
+                  : esModoAdmin
+                  ? "Ingresar al panel admin"
+                  : "Iniciar sesión"}
+              </span>
               <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </form>
 
-          <p className="register-text">
-            ¿Aún no tienes una cuenta?{" "}
-            <a href="/registro">Crear cuenta</a>
-          </p>
+          {esModoAdmin ? (
+            <p className="register-text admin-access-note">
+              Acceso exclusivo para personal administrador autorizado.
+            </p>
+          ) : (
+            <p className="register-text">
+              ¿Aún no tienes una cuenta?{" "}
+              <Link to="/registro">Crear cuenta</Link>
+            </p>
+          )}
         </div>
       </section>
     </div>

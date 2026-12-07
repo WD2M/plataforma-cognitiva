@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Activity,
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Clock,
@@ -12,6 +11,7 @@ import {
   Plus,
   PlusSquare,
   Search,
+  ShieldCheck,
   User,
   Users,
   X,
@@ -198,14 +198,17 @@ function Administracion() {
             <PlusSquare size={17} strokeWidth={1.75} aria-hidden="true" />
             <span>Nuevo Escenario</span>
           </button>
+
+          <button
+            className="menu-item"
+            onClick={() => navigate("/perfil#gestion-administradores")}
+          >
+            <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
+            <span>Gestión de Admins</span>
+          </button>
         </nav>
 
         <div className="sidebar-bottom">
-          <Link to="/" className="back-home">
-            <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>Ir al inicio</span>
-          </Link>
-
           <form onSubmit={handleCerrarSesion}>
             <button className="exit-button" type="submit">
               <LogOut size={15} strokeWidth={1.75} aria-hidden="true" />
