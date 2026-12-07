@@ -1,7 +1,8 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 
 import { useAuth } from "../context/AuthContext";
+import { cerrarSesion } from "../services/authService";
 import LoadingScreen from "./LoadingScreen";
 
 interface Props {
@@ -11,6 +12,17 @@ interface Props {
 function ProtectedAdmin({ children }: Props) {
   const { user, perfil, loading, verificandoAcceso, profileError, recargarPerfil } =
     useAuth();
+  const navigate = useNavigate();
+
+  const handleCerrarSesionYVolver = async () => {
+    try {
+      await cerrarSesion();
+    } catch (err) {
+      console.error("Error cerrando sesión:", err);
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  };
 
   if (loading || verificandoAcceso) {
     return <LoadingScreen mensaje="Verificando permisos de administrador..." />;
@@ -28,6 +40,7 @@ function ProtectedAdmin({ children }: Props) {
           "No fue posible verificar tu perfil de administrador."
         }
         onRetry={recargarPerfil}
+        onLogout={handleCerrarSesionYVolver}
       />
     );
   }

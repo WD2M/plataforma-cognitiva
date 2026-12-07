@@ -53,7 +53,7 @@ function formatearFecha(fecha: unknown): string {
 }
 
 function Perfil({ vista = "perfil" }: PerfilProps) {
-  const { user, perfil, loading: authLoading } = useAuth();
+  const { user, perfil, esSuperAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
@@ -996,8 +996,8 @@ function Perfil({ vista = "perfil" }: PerfilProps) {
           </section>
         ) : null}
 
-        {/* GESTIÓN DE ADMINISTRADORES (EXCLUSIVO ADMIN) */}
-        {esAdmin && vista === "perfil" && <GestionAdministradores />}
+        {/* GESTIÓN DE ADMINISTRADORES (EXCLUSIVO SUPERADMINISTRADOR) */}
+        {esSuperAdmin && vista === "perfil" && <GestionAdministradores />}
 
         {/* SEGURIDAD */}
         {mostrarCuenta && (

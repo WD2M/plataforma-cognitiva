@@ -15,7 +15,7 @@ import {
 import {
   cerrarSesion,
   iniciarSesion,
-  obtenerRolUsuario,
+  obtenerEstadoAccesoUsuario,
 } from "../../services/authService";
 import { useAuth } from "../../context/AuthContext";
 import BrainLogo from "../../components/BrainLogo";
@@ -63,7 +63,15 @@ function Login() {
       setVerificandoAcceso(true);
 
       const user = await iniciarSesion(email.trim(), password);
-      const rol = (await obtenerRolUsuario(user.uid))?.toLowerCase();
+      const { existe, rol: rolRaw } = await obtenerEstadoAccesoUsuario(user.uid);
+
+      if (!existe) {
+        await cerrarSesion();
+        setError("Esta cuenta no existe o fue eliminada del sistema.");
+        return;
+      }
+
+      const rol = rolRaw?.toLowerCase();
 
       if (tipoAcceso === "administrador") {
         if (rol !== "administrador") {

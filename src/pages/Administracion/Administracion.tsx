@@ -29,6 +29,7 @@ import {
   type PacienteMonitoreo,
 } from "../../services/resultadosService";
 import { collection, getDocs } from "firebase/firestore";
+import * as XLSX from "xlsx";
 import { db } from "../../firebase/config";
 import type { Timestamp } from "firebase/firestore";
 
@@ -56,16 +57,13 @@ function formatearFechaHora(fecha: unknown): string {
   }
 }
 
-function escaparCeldaCsv(valor: unknown): string {
-  const texto = String(valor ?? "").replace(/\r?\n|\r/g, " ");
-  return `"${texto.replace(/"/g, '""')}"`;
-}
-
-function formatearFechaCsv(fecha: unknown): string {
+function formatearFechaExcel(fecha: unknown): string {
   if (!fecha) return "—";
   try {
     const timestamp = fecha as Timestamp;
-    const date = timestamp.toDate ? timestamp.toDate() : new Date(fecha as string | number | Date);
+    const date = timestamp.toDate
+      ? timestamp.toDate()
+      : new Date(fecha as string | number | Date);
     return date.toLocaleString("es-CO", {
       year: "numeric",
       month: "2-digit",
@@ -80,7 +78,7 @@ function formatearFechaCsv(fecha: unknown): string {
 
 function Administracion() {
   const navigate = useNavigate();
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, esSuperAdmin } = useAuth();
 
   // Estados de datos reales
   const [resultados, setResultados] = useState<RegistroResultado[]>([]);
@@ -179,12 +177,12 @@ function Administracion() {
     }
   };
 
-  const handleExportarCsv = () => {
+  const handleExportarExcel = () => {
     setAvisoExportacion("");
 
     if (resultados.length === 0) {
       setAvisoExportacion(
-        "Aún no hay evaluaciones registradas para exportar a CSV."
+        "Aún no hay evaluaciones registradas para exportar a Excel."
       );
       return;
     }
@@ -198,15 +196,15 @@ function Administracion() {
       "Correo",
       "Documento",
       "Edad",
-      "Frecuencia_Olvidos",
-      "Dificultad_Atencion",
+      "Frecuencia de Olvidos",
+      "Dificultad de Atención",
       "Objetivos",
       "Escenario",
-      "Puntuacion",
+      "Puntuación",
       "Aciertos",
       "Fallos",
       "Intentos",
-      "Fecha_Evaluacion",
+      "Fecha de Evaluación",
     ];
 
     const filas = resultados.map((r) => {
@@ -224,25 +222,33 @@ function Administracion() {
         r.aciertosTotales ?? 0,
         r.fallosTotales ?? 0,
         r.intentosTotales ?? 0,
-        formatearFechaCsv(r.creadoEn),
-      ]
-        .map(escaparCeldaCsv)
-        .join(",");
+        formatearFechaExcel(r.creadoEn),
+      ];
     });
 
-    const contenidoCsv = `\uFEFF${[encabezados.map(escaparCeldaCsv).join(","), ...filas].join("\r\n")}`;
-    const blob = new Blob([contenidoCsv], {
-      type: "text/csv;charset=utf-8;",
+    const tabla = [encabezados, ...filas];
+    const hoja = XLSX.utils.aoa_to_sheet(tabla);
+
+    // Ancho automático por columna basado en el contenido máximo
+    hoja["!cols"] = encabezados.map((_, colIdx) => {
+      const maxLen = tabla.reduce((max, fila) => {
+        const valor = String(fila[colIdx] ?? "");
+        return Math.max(max, valor.length);
+      }, 10);
+      return { wch: maxLen + 3 };
     });
-    const url = URL.createObjectURL(blob);
-    const enlace = document.createElement("a");
+
+    // Autofiltro sobre la fila de encabezados
+    const ultimaColumna = XLSX.utils.encode_col(encabezados.length - 1);
+    hoja["!autofilter"] = {
+      ref: `A1:${ultimaColumna}${filas.length + 1}`,
+    };
+
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, hoja, "Resultados Increase");
+
     const fechaArchivo = new Date().toISOString().slice(0, 10);
-    enlace.href = url;
-    enlace.setAttribute("download", `increase-resultados-${fechaArchivo}.csv`);
-    document.body.appendChild(enlace);
-    enlace.click();
-    document.body.removeChild(enlace);
-    URL.revokeObjectURL(url);
+    XLSX.writeFile(libro, `increase-resultados-${fechaArchivo}.xlsx`);
   };
 
   return (
@@ -291,13 +297,15 @@ function Administracion() {
             <span>Nuevo Escenario</span>
           </button>
 
-          <button
-            className="menu-item"
-            onClick={() => navigate("/perfil#gestion-administradores")}
-          >
-            <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
-            <span>Gestión de Admins</span>
-          </button>
+          {esSuperAdmin && (
+            <button
+              className="menu-item"
+              onClick={() => navigate("/perfil#gestion-administradores")}
+            >
+              <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
+              <span>Gestión de Admins</span>
+            </button>
+          )}
         </nav>
 
         <div className="sidebar-bottom">
@@ -424,11 +432,11 @@ function Administracion() {
 
               <button
                 type="button"
-                onClick={handleExportarCsv}
+                onClick={handleExportarExcel}
                 disabled={cargandoDatos}
               >
                 <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>Exportar datos (CSV)</span>
+                <span>Exportar a Excel (.xlsx)</span>
               </button>
             </div>
           </section>

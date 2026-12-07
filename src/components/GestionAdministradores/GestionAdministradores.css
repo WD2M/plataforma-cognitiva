@@ -256,6 +256,13 @@
   font-weight: 600;
 }
 
+.gestion-role-tag.superadmin {
+  background: rgba(79, 70, 229, 0.14);
+  color: var(--brand-primary, #4338ca);
+  border: 1px solid rgba(79, 70, 229, 0.25);
+  font-weight: 700;
+}
+
 @media (max-width: 820px) {
   .gestion-admins-grid {
     grid-template-columns: 1fr;

@@ -18,6 +18,7 @@ export interface PerfilUsuario {
   apellido: string;
   email: string;
   rol: string;
+  esSuperAdmin?: boolean;
   estado: boolean;
   documento?: string;
 }
@@ -29,6 +30,7 @@ interface Escenarios {
 interface AuthContextType {
   user: User | null;
   perfil: PerfilUsuario | null;
+  esSuperAdmin: boolean;
   escenario: Escenarios | null;
   loading: boolean;
   verificandoAcceso: boolean;
@@ -40,6 +42,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   perfil: null,
+  esSuperAdmin: false,
   escenario: null,
   loading: true,
   verificandoAcceso: false,
@@ -185,16 +188,21 @@ export function AuthProvider({ children }: Props) {
     return unsubscribe;
   }, [cargarPerfilYConteo]);
 
+  const esSuperAdmin =
+    perfil?.rol?.toLowerCase() === "administrador" &&
+    perfil?.esSuperAdmin === true;
+
   return (
     <AuthContext.Provider
       value={{
         user,
         perfil,
+        esSuperAdmin,
+        escenario,
         loading,
         verificandoAcceso,
         setVerificandoAcceso,
         profileError,
-        escenario,
         recargarPerfil,
       }}
     >

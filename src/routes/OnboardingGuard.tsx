@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { cerrarSesion } from "../services/authService";
 import LoadingScreen from "../components/LoadingScreen";
 
 interface Props {
@@ -14,6 +15,17 @@ export default function OnboardingGuard({
 }: Props) {
   const { user, perfil, loading, verificandoAcceso, profileError, recargarPerfil } =
     useAuth();
+  const navigate = useNavigate();
+
+  const handleCerrarSesionYVolver = async () => {
+    try {
+      await cerrarSesion();
+    } catch (err) {
+      console.error("Error cerrando sesión:", err);
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  };
 
   if (loading || verificandoAcceso) {
     return <LoadingScreen mensaje="Cargando tu perfil..." />;
@@ -31,6 +43,7 @@ export default function OnboardingGuard({
           "No fue posible obtener la información de tu perfil en este momento."
         }
         onRetry={recargarPerfil}
+        onLogout={handleCerrarSesionYVolver}
       />
     );
   }

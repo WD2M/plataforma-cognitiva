@@ -20,8 +20,7 @@ import "./GestionAdministradores.css";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function GestionAdministradores() {
-  const { user, perfil } = useAuth();
-  const esAdmin = perfil?.rol?.toLowerCase() === "administrador";
+  const { user, esSuperAdmin } = useAuth();
 
   const [administradores, setAdministradores] = useState<AdministradorItem[]>(
     []
@@ -41,7 +40,7 @@ function GestionAdministradores() {
   const [exitoForm, setExitoForm] = useState("");
 
   const cargarAdministradores = useCallback(async () => {
-    if (!esAdmin) return;
+    if (!esSuperAdmin) return;
     try {
       setErrorLista("");
       setCargandoLista(true);
@@ -55,13 +54,13 @@ function GestionAdministradores() {
     } finally {
       setCargandoLista(false);
     }
-  }, [esAdmin]);
+  }, [esSuperAdmin]);
 
   useEffect(() => {
     cargarAdministradores();
   }, [cargarAdministradores]);
 
-  if (!esAdmin) {
+  if (!esSuperAdmin) {
     return null;
   }
 
@@ -150,7 +149,7 @@ function GestionAdministradores() {
           <div className="gestion-admins-title-row">
             <span className="gestion-admins-badge">
               <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
-              <span>Exclusivo Administradores</span>
+              <span>Exclusivo Superadministrador</span>
             </span>
           </div>
           <h2>Gestión de Administradores</h2>
@@ -316,6 +315,7 @@ function GestionAdministradores() {
                   admin.email.charAt(0).toUpperCase() ||
                   "A";
                 const esActual = admin.uid === user?.uid;
+                const esItemSuperAdmin = admin.esSuperAdmin === true;
 
                 return (
                   <div key={admin.uid} className="gestion-admin-item">
@@ -329,7 +329,13 @@ function GestionAdministradores() {
                       </strong>
                       <span>{admin.email}</span>
                     </div>
-                    <span className="gestion-role-tag">Administrador</span>
+                    <span
+                      className={`gestion-role-tag${
+                        esItemSuperAdmin ? " superadmin" : ""
+                      }`}
+                    >
+                      {esItemSuperAdmin ? "Superadministrador" : "Administrador"}
+                    </span>
                   </div>
                 );
               })}

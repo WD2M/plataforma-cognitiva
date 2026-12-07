@@ -31,6 +31,7 @@ export interface AdministradorItem {
   apellido: string;
   email: string;
   rol: string;
+  esSuperAdmin: boolean;
   creadoEn?: Timestamp | unknown;
 }
 
@@ -77,13 +78,24 @@ export async function enviarRecuperacionContrasena(email: string) {
   await sendPasswordResetEmail(auth, email.trim());
 }
 
-export async function obtenerRolUsuario(uid: string): Promise<string | null> {
+export async function obtenerEstadoAccesoUsuario(uid: string): Promise<{
+  existe: boolean;
+  rol: string | null;
+}> {
   const snap = await getDoc(doc(db, "users", uid));
   if (!snap.exists()) {
-    return null;
+    return { existe: false, rol: null };
   }
   const data = snap.data();
-  return typeof data?.rol === "string" ? data.rol : null;
+  return {
+    existe: true,
+    rol: typeof data?.rol === "string" ? data.rol : null,
+  };
+}
+
+export async function obtenerRolUsuario(uid: string): Promise<string | null> {
+  const { existe, rol } = await obtenerEstadoAccesoUsuario(uid);
+  return existe ? rol : null;
 }
 
 function dividirNombreCompleto(nombreCompleto: string): {
@@ -132,13 +144,14 @@ export async function crearAdministrador(datos: {
     const nuevoUid = credential.user.uid;
 
     // Se escribe con la instancia principal `db` (autenticada como el administrador actual)
-    // para que firestore.rules valide correctamente `isAdmin()`.
+    // para que firestore.rules valide correctamente `isSuperAdmin()`.
     await setDoc(doc(db, "users", nuevoUid), {
       nombre,
       apellido,
       documento: "",
       email: emailLimpio,
       rol: "administrador",
+      esSuperAdmin: false,
       creadoEn: serverTimestamp(),
       estado: true,
     });
@@ -149,6 +162,7 @@ export async function crearAdministrador(datos: {
       apellido,
       email: emailLimpio,
       rol: "administrador",
+      esSuperAdmin: false,
     };
   } finally {
     if (secondaryAuth) {
@@ -175,6 +189,7 @@ export async function listarAdministradores(): Promise<AdministradorItem[]> {
       apellido: typeof data.apellido === "string" ? data.apellido : "",
       email: typeof data.email === "string" ? data.email : "",
       rol: typeof data.rol === "string" ? data.rol : "administrador",
+      esSuperAdmin: data.esSuperAdmin === true,
       creadoEn: data.creadoEn,
     };
   });
