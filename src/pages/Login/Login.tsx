@@ -65,8 +65,9 @@ function Login() {
       if (tipoAcceso === "administrador") {
         if (rol !== "administrador") {
           await cerrarSesion();
+          setTipoAcceso("usuario");
           setError(
-            "Esta cuenta no tiene permisos de administrador. Verifica el tipo de acceso seleccionado."
+            "Esta cuenta corresponde a un participante. Por favor, ingresa desde la ventana de Usuarios."
           );
           return;
         }
@@ -75,10 +76,15 @@ function Login() {
       }
 
       if (rol === "administrador") {
-        navigate("/administracion");
-      } else {
-        navigate("/");
+        await cerrarSesion();
+        setTipoAcceso("administrador");
+        setError(
+          "Esta cuenta tiene privilegios de Administrador. Por favor, ingresa desde el acceso de Administradores."
+        );
+        return;
       }
+
+      navigate("/");
     } catch (error: unknown) {
       console.error(error);
       const code = (error as { code?: string })?.code;
@@ -169,7 +175,7 @@ function Login() {
 
       {/* Panel derecho */}
       <section className="login-form-section">
-        <div className="login-container">
+        <div className={`login-container${esModoAdmin ? " admin-mode" : ""}`}>
           <div className="mobile-logo">
             <div className="brand-icon">
               <BrainLogo width={32} height={32} />
@@ -178,10 +184,18 @@ function Login() {
           </div>
 
           <div className="login-header">
-            <h2>Bienvenido de nuevo</h2>
+            {esModoAdmin && (
+              <span className="admin-badge">
+                <ShieldCheck size={14} strokeWidth={2} aria-hidden="true" />
+                <span>Acceso Administrativo</span>
+              </span>
+            )}
+            <h2>
+              {esModoAdmin ? "Portal de Administración" : "Bienvenido de nuevo"}
+            </h2>
             <p>
               {esModoAdmin
-                ? "Ingresa con tu cuenta de administrador."
+                ? "Panel de control, monitoreo y gestión de la plataforma"
                 : "Ingresa a tu cuenta para continuar."}
             </p>
           </div>
